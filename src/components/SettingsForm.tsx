@@ -1,5 +1,5 @@
 import type { ComponentChildren } from 'preact';
-import type { CamDistance, Joint, NumericSetting, Settings, BackPanel } from '../geometry/types';
+import type { CamDistance, DoorCount, DoorHeight, Joint, NumericSetting, Settings, BackPanel } from '../geometry/types';
 import { useI18n } from '../i18n/context';
 
 interface Props {
@@ -7,7 +7,7 @@ interface Props {
   raw: Record<NumericSetting, string>;
   setNumber: (k: NumericSetting, value: string) => void;
   commitNumber: (k: NumericSetting) => void;
-  setChoice: <K extends 'joint' | 'B' | 'pins' | 'back'>(k: K, value: Settings[K]) => void;
+  setChoice: <K extends 'joint' | 'B' | 'pins' | 'back' | 'doors' | 'doorHeight'>(k: K, value: Settings[K]) => void;
   reset: () => void;
 }
 
@@ -90,6 +90,26 @@ export function SettingsForm({ settings, raw, setNumber, commitNumber, setChoice
             <option value="none">{f.backNone}</option>
           </select>
         </div>
+      </Group>
+      <Group title={f.doors}>
+        <div class="field">
+          <label for="in-doors">{f.doorCount}</label>
+          <select id="in-doors" value={String(settings.doors)} onChange={e => setChoice('doors', Number(e.currentTarget.value) as DoorCount)}>
+            <option value="0">{f.doorOptions[0]}</option>
+            <option value="1">{f.doorOptions[1]}</option>
+            <option value="2">{f.doorOptions[2]}</option>
+          </select>
+        </div>
+        {settings.doors > 0 && (
+          <div class="field wide">
+            <label for="in-doorHeight">{f.doorHeight}</label>
+            <select id="in-doorHeight" value={settings.doorHeight} onChange={e => setChoice('doorHeight', e.currentTarget.value as DoorHeight)}>
+              <option value="full">{f.doorFull}</option>
+              <option value="lower">{f.doorLower}</option>
+            </select>
+          </div>
+        )}
+        {settings.doors > 0 && <p class="hint">{f.doorsHint}</p>}
       </Group>
       <button type="button" onClick={reset}>{f.reset}</button>
     </form>

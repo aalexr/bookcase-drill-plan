@@ -20,6 +20,14 @@ function HoleMark({ h, cy, minR }: { h: Hole; cy: number; minR: number }) {
       </g>
     );
   }
+  if (h.type === 'hinge' && h.dia >= 20) {
+    return (
+      <g>
+        <circle class="ring-hinge" cx={h.x} cy={cy} r={h.dia / 2} />
+        <circle class="h-hinge" cx={h.x} cy={cy} r={minR * 0.45} />
+      </g>
+    );
+  }
   if (h.type === 'screw') {
     return (
       <g>
@@ -35,29 +43,47 @@ function HoleMark({ h, cy, minR }: { h: Hole; cy: number; minR: number }) {
 export function PanelDrawing({ panel: p }: { panel: Panel }) {
   const i18n = useI18n();
   const { m, n } = i18n;
-  const isSide = p.key === 'side';
+  const isSide = p.key === 'side' || p.key === 'door';
   const along = isSide ? m.panel.alongSide : m.panel.alongHorizontal;
   const ends = isSide ? m.panel.endsSide : m.panel.endsHorizontal;
   const len = p.len, dep = p.dep;
-  const u = Math.max(len, 640) / 640;
+  // Text and symbol size scale with the drawing. Deep panels (like a door) are shrunk to fit the
+  // drawing's height limit, so their depth counts too: otherwise their labels become unreadable.
+  const u = Math.max(len, dep * 3, 640) / 640;
   const fs = 11 * u;
-  const padL = 56 * u, padR = 22 * u, padT = 46 * u, padB = 44 * u;
   const Y = (y: number) => dep - y;
   const minR = 3 * u;
 
-  // Dimensions along the length (above the panel); alternate rows when labels get close.
+  // Dimensions along the length (above the panel). Each label takes the lowest of three rows
+  // where it doesn't touch its neighbour; shelf-pin range ends are labelled the same way.
+  const holeXs = uniqSorted(p.holes.filter(h => !h.grouped).map(h => h.x));
+  const pinEnds = p.pinGroups.flatMap(g => [g.start, g.start + (g.rows - 1) * STEP]).filter(x => !holeXs.includes(x));
+  const labels = [
+    ...holeXs.map(x => ({ x, pin: false })),
+    ...pinEnds.map(x => ({ x, pin: true })),
+  ].sort((a, b) => a.x - b.x);
+  const rowEnd = [-1e9, -1e9, -1e9];
   const topDims: JSX.Element[] = [];
-  let lastX = -1e9, lvl = 0;
-  for (const x of uniqSorted(p.holes.filter(h => !h.grouped).map(h => h.x))) {
-    lvl = x - lastX < 52 * u ? 1 - lvl : 0;
-    lastX = x;
+  let maxRow = 0;
+  for (const { x, pin } of labels) {
+    const text = n(x);
+    const half = (text.length * 0.62 * fs) / 2 + 3 * u;
+    let row = rowEnd.findIndex(end => x - half > end);
+    if (row < 0) row = rowEnd.indexOf(Math.min(...rowEnd));
+    rowEnd[row] = x + half;
+    maxRow = Math.max(maxRow, row);
     topDims.push(
-      <g key={'x' + x}>
-        <line class="tick" x1={x} y1={-8 * u} x2={x} y2={0} />
-        <text x={x} y={-(12 + lvl * 15) * u} font-size={fs} text-anchor="middle">{n(x)}</text>
+      <g key={(pin ? 'p' : 'x') + x}>
+        <line class="tick" x1={x} y1={-(pin ? 5 : 8) * u} x2={x} y2={0} />
+        <text class={pin ? 'pin-note' : undefined} x={x} y={-(12 + row * 14) * u} font-size={pin ? fs * 0.9 : fs} text-anchor="middle">{text}</text>
       </g>,
     );
   }
+  const padL = 56 * u, padR = 22 * u, padB = 44 * u;
+  // The long edge label explains the measurements; narrow drawings get the short one.
+  const longEdge = p.refEdge === 'hinge' ? m.panel.hingeEdge : m.panel.frontEdge;
+  const edgeLabel = longEdge.length * 0.62 * fs < len * 0.95 ? longEdge : p.refEdge === 'hinge' ? m.panel.hingeEdgeShort : m.panel.frontEdgeShort;
+  const padT = (46 + 14 * Math.max(0, maxRow - 1)) * u;
 
   // Dimensions from the front edge (left of the panel); skip labels that would overlap.
   const leftDims: JSX.Element[] = [];
@@ -92,10 +118,6 @@ export function PanelDrawing({ panel: p }: { panel: Panel }) {
         return (
           <g key={'pg' + g.comp}>
             <text class="pin-note" x={(a + b) / 2} y={dep / 2 + fs * 0.35} font-size={fs} text-anchor="middle">{m.panel.pinRows(g.rows)}</text>
-            <line class="tick" x1={a} y1={-5 * u} x2={a} y2={0} />
-            <line class="tick" x1={b} y1={-5 * u} x2={b} y2={0} />
-            <text class="pin-note" x={a} y={-12 * u} font-size={fs * 0.9} text-anchor="middle">{n(a)}</text>
-            <text class="pin-note" x={b} y={-12 * u} font-size={fs * 0.9} text-anchor="middle">{n(b)}</text>
           </g>
         );
       })}
@@ -104,10 +126,10 @@ export function PanelDrawing({ panel: p }: { panel: Panel }) {
       <text class="lbl" x={len} y={-padT + fs * 1.2} font-size={fs} text-anchor="end">{along.toUpperCase()} →</text>
       {leftDims}
 
-      <text class="lbl" x={len / 2} y={dep + 17 * u} font-size={fs} text-anchor="middle">{m.panel.frontEdge}</text>
+      <text class="lbl" x={len / 2} y={dep + 17 * u} font-size={fs} text-anchor="middle">{edgeLabel}</text>
       <text x={0} y={dep + 34 * u} font-size={fs}>{ends[0]}</text>
       <text x={len} y={dep + 34 * u} font-size={fs} text-anchor="end">{ends[1]}</text>
-      <text x={len} y={dep + 17 * u} font-size={fs} text-anchor="end">{n(len)} × {n(dep)}</text>
+      <text x={len / 2} y={dep + 34 * u} font-size={fs} text-anchor="middle">{n(len)} × {n(dep)}</text>
     </svg>
   );
 }

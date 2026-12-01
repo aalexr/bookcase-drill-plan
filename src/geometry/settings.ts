@@ -3,6 +3,7 @@ import type { NumericSetting, Settings } from './types';
 export const DEFAULTS: Settings = {
   W: 800, H: 2020, D: 280, T: 18, F: 1, A: 4,
   joint: 'cam', B: 34, pins: true, back: 'nailed',
+  doors: 0, doorHeight: 'full',
 };
 
 export const LIMITS: Record<NumericSetting, [min: number, max: number]> = {
@@ -38,5 +39,7 @@ export function sanitize(input: unknown): Settings {
   if (o.B === 24 || o.B === 34) s.B = o.B;
   if (typeof o.pins === 'boolean') s.pins = o.pins;
   if (o.back === 'nailed' || o.back === 'none') s.back = o.back;
+  if (o.doors === 0 || o.doors === 1 || o.doors === 2) s.doors = o.doors;
+  if (o.doorHeight === 'full' || o.doorHeight === 'lower') s.doorHeight = o.doorHeight;
   return s;
 }

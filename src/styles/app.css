@@ -7,7 +7,7 @@ img{max-width:100%}
 /* Layout: workbench. A sticky settings rail on the left, stacked drawing sheets on the right, one per panel. */
 :root{
   --bg:#e8edeb; --paper:#f8faf9; --ink:#17212a; --muted:#566770; --line:#c5d0ce; --grid:#dde5e3;
-  --accent:#c9521a; --dowel:#1d69ad; --pin:#3c7f5f; --screw:#7546ab;
+  --accent:#c9521a; --dowel:#1d69ad; --pin:#3c7f5f; --screw:#7546ab; --hinge:#0f7f86;
   --wood:#ecdcbd; --wood-edge:#a6895a; --band:#17212a;
   --warn-bg:#fbede0; --warn:#8f3a0c;
   --f-display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
@@ -17,7 +17,7 @@ img{max-width:100%}
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --bg:#11171a; --paper:#192125; --ink:#e3eaed; --muted:#94a4aa; --line:#2d393f; --grid:#243035;
-    --accent:#f07c3e; --dowel:#5ea8e6; --pin:#77c09a; --screw:#b48cef;
+    --accent:#f07c3e; --dowel:#5ea8e6; --pin:#77c09a; --screw:#b48cef; --hinge:#4cc4cb;
     --wood:#3b3326; --wood-edge:#8e7752; --band:#e3eaed;
     --warn-bg:#3a2516; --warn:#f6b48a;
     color-scheme:dark;
@@ -25,7 +25,7 @@ img{max-width:100%}
 }
 :root[data-theme="dark"]{
   --bg:#11171a; --paper:#192125; --ink:#e3eaed; --muted:#94a4aa; --line:#2d393f; --grid:#243035;
-  --accent:#f07c3e; --dowel:#5ea8e6; --pin:#77c09a; --screw:#b48cef;
+  --accent:#f07c3e; --dowel:#5ea8e6; --pin:#77c09a; --screw:#b48cef; --hinge:#4cc4cb;
   --wood:#3b3326; --wood-edge:#8e7752; --band:#e3eaed;
   --warn-bg:#3a2516; --warn:#f6b48a;
   color-scheme:dark;
@@ -148,7 +148,7 @@ button.primary:hover{background:var(--accent); border-color:var(--accent)}
   /* Always print in the light palette, whatever the screen theme (specificity beats the dark blocks). */
   :root:root:root{
     --bg:#fff; --paper:#fff; --ink:#111a21; --muted:#4a5a61; --line:#b9c4c2; --grid:#d5dddb;
-    --accent:#c24c12; --dowel:#1a62a3; --pin:#2f7553; --screw:#6c3fa3;
+    --accent:#c24c12; --dowel:#1a62a3; --pin:#2f7553; --screw:#6c3fa3; --hinge:#0b6d73;
     --wood:#efe2c8; --wood-edge:#9a7d4f; --band:#111a21;
     --warn-bg:#fff; --warn:#8f3a0c;
     color-scheme:light;
@@ -173,6 +173,8 @@ button.primary:hover{background:var(--accent); border-color:var(--accent)}
 
   .sheet{border:0; border-radius:0; padding:0; gap:3mm}
   .panel-sheet{break-before:page}
+  h2, h3, .sheet-head{break-after:avoid}
+  .sheet:not(.panel-sheet){break-inside:avoid}
   .overview{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); gap:8mm}
   .overview svg{max-height:105mm; width:auto; max-width:100%}
   .warnings li{border:0.3mm solid var(--warn); border-left-width:1mm}
@@ -181,7 +183,7 @@ button.primary:hover{background:var(--accent); border-color:var(--accent)}
   .drawing svg{min-width:0; max-height:60mm}
   .table-wrap{overflow:visible}
   table{font-size:9pt}
-  th, td{padding:1.2mm 2mm}
+  th, td{padding:1mm 2mm}
   thead{display:table-header-group}
   tr, .drawing, .stats, .warnings li, .notes div{break-inside:avoid}
   .notes{grid-template-columns:1fr 1fr}
@@ -202,3 +204,10 @@ button.primary:hover{background:var(--accent); border-color:var(--accent)}
 /* Uppercasing turns "Maße" into "MASSE" (= masses), so German labels that may contain ß keep their case. */
 html[lang="de"] .eyebrow,
 html[lang="de"] .group-title{text-transform:none; letter-spacing:.03em}
+
+/* ---------- Doors and hinges ---------- */
+.sw.hinge{background:var(--hinge)}
+svg .h-hinge{fill:var(--hinge)}
+svg .ring-hinge{fill:var(--hinge); fill-opacity:.16; stroke:var(--hinge); stroke-width:1.5px; vector-effect:non-scaling-stroke}
+svg .door{fill:var(--hinge); fill-opacity:.06; stroke:var(--hinge); stroke-width:1.4px; vector-effect:non-scaling-stroke}
+svg .hinge-mark{fill:var(--hinge)}

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Plan } from '../geometry/types';
+import { DOOR } from '../geometry/doors';
 import { useI18n } from '../i18n/context';
-import { cutListTsv, warningText } from '../i18n/text';
+import { bandText, cutListTsv, warningText } from '../i18n/text';
 import { printPlan } from '../print';
 import { OverviewDrawing } from './OverviewDrawing';
 
@@ -9,7 +10,7 @@ export function Overview({ plan }: { plan: Plan }) {
   const i18n = useI18n();
   const { m, n, lang } = i18n;
   const { s } = plan;
-  const depthOut = s.D + (s.back === 'nailed' ? 3 : 0);
+  const depthOut = s.D + (s.back === 'nailed' ? 3 : 0) + (plan.doors ? s.T : 0);
   const parts = plan.cut.reduce((a, c) => a + c.qty, 0);
   const dec = (v: number, digits: number) => (lang === 'de' ? v.toFixed(digits).replace('.', ',') : v.toFixed(digits));
   return (
@@ -21,7 +22,7 @@ export function Overview({ plan }: { plan: Plan }) {
       <div class="overview">
         <div>
           <OverviewDrawing plan={plan} />
-          <p class="hint caption">{m.overview.caption}</p>
+          <p class="hint caption">{m.overview.caption}{plan.doors && ' ' + m.overview.doorsCaption}</p>
         </div>
         <div class="overview-side">
           <div class="stats">
@@ -95,7 +96,7 @@ export function CutList({ plan }: { plan: Plan }) {
                 <td class="num">{n(r.a)}</td>
                 <td class="num">{n(r.b)}</td>
                 <td class="num">{n(r.t)}</td>
-                <td>{r.band ? m.cut.bandFront : m.cut.bandNone}</td>
+                <td>{bandText(i18n, r.band)}</td>
               </tr>
             ))}
           </tbody>
@@ -116,6 +117,7 @@ export function Legend({ plan }: { plan: Plan }) {
       {jp.dowels.length > 0 && <span><i class="sw dowel" />{l.dowel}</span>}
       {jp.screws.length > 0 && <span><i class="sw screw" />{l.screw}</span>}
       {s.pins && <span><i class="sw pin" />{l.pin}</span>}
+      {plan.doors && <span><i class="sw hinge" />{l.hinge}</span>}
       <span><i class="sw bore" />{l.bore}</span>
       <span>{l.enlarged}</span>
     </div>
@@ -154,6 +156,7 @@ export function Tips({ plan }: { plan: Plan }) {
         <div><h4>{t.jigTitle}</h4><p>{t.jig}</p></div>
         <div><h4>{t.fittingsTitle}</h4><p>{t.fittings(n(s.B))}</p></div>
         <div><h4>{t.forstnerTitle}</h4><p>{t.forstner}</p></div>
+        {plan.doors && <div><h4>{t.hingesTitle}</h4><p>{t.hinges(n(DOOR.cupFromEdge))}</p></div>}
         <div><h4>{t.testTitle}</h4><p>{t.test}</p></div>
       </div>
     </section>

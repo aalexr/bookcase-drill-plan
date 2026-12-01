@@ -70,12 +70,12 @@ describe('default bookcase (800 × 2020 × 280, 18 mm, cam locks)', () => {
 
   it('builds the cut list', () => {
     expect(p.cut).toEqual([
-      { part: 'side', qty: 2, a: 2020, b: 280, t: 18, band: true },
-      { part: 'top', qty: 1, a: 764, b: 280, t: 18, band: true },
-      { part: 'bottom', qty: 1, a: 764, b: 280, t: 18, band: true },
-      { part: 'fixed', qty: 1, a: 764, b: 280, t: 18, band: true },
-      { part: 'adjustable', qty: 4, a: 762, b: 270, t: 18, band: true },
-      { part: 'back', qty: 1, a: 2018, b: 798, t: 3, band: false },
+      { part: 'side', qty: 2, a: 2020, b: 280, t: 18, band: 'front' },
+      { part: 'top', qty: 1, a: 764, b: 280, t: 18, band: 'front' },
+      { part: 'bottom', qty: 1, a: 764, b: 280, t: 18, band: 'front' },
+      { part: 'fixed', qty: 1, a: 764, b: 280, t: 18, band: 'front' },
+      { part: 'adjustable', qty: 4, a: 762, b: 270, t: 18, band: 'front' },
+      { part: 'back', qty: 1, a: 2018, b: 798, t: 3, band: 'none' },
     ]);
   });
 

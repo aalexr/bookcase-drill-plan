@@ -23,7 +23,7 @@ function toRaw(s: Settings): RawNumbers {
 }
 
 function toChoices(s: Settings): Choices {
-  return { joint: s.joint, B: s.B, pins: s.pins, back: s.back };
+  return { joint: s.joint, B: s.B, pins: s.pins, back: s.back, doors: s.doors, doorHeight: s.doorHeight };
 }
 
 /**

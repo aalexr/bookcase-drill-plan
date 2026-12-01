@@ -1,5 +1,5 @@
 import { STEP } from '../geometry/plan';
-import type { HoleType, Panel, Plan } from '../geometry/types';
+import type { Hole, HoleType, Panel, Plan } from '../geometry/types';
 import { useI18n } from '../i18n/context';
 import { boreLabel, holeLabel, holeSize, panelName, panelNote } from '../i18n/text';
 import { printPlan } from '../print';
@@ -11,6 +11,7 @@ const COLOR: Record<HoleType, string> = {
   dowel: 'var(--dowel)',
   pin: 'var(--pin)',
   screw: 'var(--screw)',
+  hinge: 'var(--hinge)',
 };
 
 const Dot = ({ type }: { type: HoleType }) => <span class="dot" style={{ background: COLOR[type] }} />;
@@ -19,21 +20,31 @@ function HoleTable({ panel: p, plan }: { panel: Panel; plan: Plan }) {
   const i18n = useI18n();
   const { m, n } = i18n;
   const face = m.panel.faces[p.face];
-  const along = p.key === 'side' ? m.panel.alongSide : m.panel.alongHorizontal;
-  const faceHoles = p.holes.filter(h => !h.grouped).sort((a, b) => a.x - b.x || a.y - b.y);
+  const along = p.key === 'side' || p.key === 'door' ? m.panel.alongSide : m.panel.alongHorizontal;
+  const fromRef = p.refEdge === 'hinge' ? m.panel.cols.fromHinge : m.panel.cols.fromFront;
+  // Mounting-plate holes come in pairs; list each pair as one row ("94 and 126").
+  type Row = { hole: Hole; xs: number[] };
+  const rows: Row[] = [];
+  for (const h of p.holes) {
+    if (h.grouped) continue;
+    const pair = h.purpose === 'hingePlate' ? rows.find(r => r.hole.purpose === 'hingePlate' && r.hole.hinge === h.hinge) : undefined;
+    if (pair) pair.xs.push(h.x);
+    else rows.push({ hole: h, xs: [h.x] });
+  }
+  rows.sort((a, b) => a.xs[0] - b.xs[0] || a.hole.y - b.hole.y);
   const bores = p.bores.slice().sort((a, b) => (a.end === b.end ? 0 : a.end === 'left' ? -1 : 1) || a.y - b.y);
   return (
     <div class="table-wrap">
       <table>
         <thead>
-          <tr><th>{m.panel.cols.hole}</th><th>{m.panel.cols.face}</th><th>{along}</th><th>{m.panel.cols.fromFront}</th><th>{m.panel.cols.size}</th></tr>
+          <tr><th>{m.panel.cols.hole}</th><th>{m.panel.cols.face}</th><th>{along}</th><th>{fromRef}</th><th>{m.panel.cols.size}</th></tr>
         </thead>
         <tbody>
-          {faceHoles.map((h, i) => (
+          {rows.map(({ hole: h, xs }, i) => (
             <tr key={'h' + i}>
               <td><Dot type={h.type} />{holeLabel(i18n, h)}</td>
               <td>{face}</td>
-              <td class="num">{n(h.x)}</td>
+              <td class="num">{xs.length === 2 ? m.panel.and(n(xs[0]), n(xs[1])) : n(xs[0])}</td>
               <td class="num">{n(h.y)}</td>
               <td class="num">{holeSize(i18n, h)}</td>
             </tr>

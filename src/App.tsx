@@ -61,7 +61,7 @@ export function App() {
         <main class="content">
           <div class="print-summary">
             <strong>{m.header.title}</strong> · {m.print.printed(new Date().toLocaleDateString(lang === 'de' ? 'de-DE' : 'en-GB'))}
-            <div>{settingsSummary(i18n, settings).join(' · ')}</div>
+            <div>{settingsSummary(i18n, settings, plan.doors).join(' · ')}</div>
           </div>
           <Overview plan={plan} />
           <CutList plan={plan} />

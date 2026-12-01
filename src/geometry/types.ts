@@ -3,6 +3,8 @@
 export type Joint = 'cam' | 'dowel' | 'screw';
 export type BackPanel = 'nailed' | 'none';
 export type CamDistance = 24 | 34;
+export type DoorCount = 0 | 1 | 2;
+export type DoorHeight = 'full' | 'lower';
 
 /** What the user enters. */
 export interface Settings {
@@ -23,11 +25,15 @@ export interface Settings {
   B: CamDistance;
   pins: boolean;
   back: BackPanel;
+  /** Number of full-overlay doors (0 = open bookcase) */
+  doors: DoorCount;
+  /** Full height, or only over the lowest compartment */
+  doorHeight: DoorHeight;
 }
 
 export type NumericSetting = 'W' | 'H' | 'D' | 'T' | 'F' | 'A';
 
-export type HoleType = 'cam' | 'dowel' | 'pin' | 'screw';
+export type HoleType = 'cam' | 'dowel' | 'pin' | 'screw' | 'hinge';
 
 export interface HoleSpec {
   dia: number;
@@ -56,7 +62,7 @@ export interface PartRef {
 }
 
 /** What a hole is for. The UI turns this into words in the chosen language. */
-export type HolePurpose = 'camBolt' | 'dowel' | 'confirmat' | 'pin' | 'camHousing';
+export type HolePurpose = 'camBolt' | 'dowel' | 'confirmat' | 'pin' | 'camHousing' | 'hingeCup' | 'hingePlate';
 export type BorePurpose = 'camBoltBore' | 'dowel' | 'confirmatPilot';
 
 /** A hole drilled into a panel face. */
@@ -73,6 +79,10 @@ export interface Hole extends HoleSpec {
   end?: End;
   /** Part of a shelf-pin group (listed as one row in the hole table) */
   grouped?: boolean;
+  /** Hinge number (1-based, from the bottom) for hinge cups and mounting-plate holes */
+  hinge?: number;
+  /** Mounting-plate hole that falls on an existing shelf-pin hole (drilled a little deeper) */
+  sharedPin?: boolean;
 }
 
 /** A hole drilled into a panel's end edge, centred in its thickness. */
@@ -93,10 +103,10 @@ export interface PinGroup {
   cols: [number, number];
 }
 
-export type PanelKey = 'side' | 'top' | 'bottom' | 'fixed';
+export type PanelKey = 'side' | 'top' | 'bottom' | 'fixed' | 'door';
 
 /** The face that gets the face holes ('none' when a panel only has end-edge holes). */
-export type Face = 'inside' | 'underside' | 'topFace' | 'none';
+export type Face = 'inside' | 'underside' | 'topFace' | 'doorBack' | 'none';
 
 export interface Panel {
   key: PanelKey;
@@ -104,6 +114,8 @@ export interface Panel {
   len: number;
   dep: number;
   face: Face;
+  /** Edge the across-measurements start from: the front edge, or a door's hinge edge */
+  refEdge: 'front' | 'hinge';
   holes: Hole[];
   bores: Bore[];
   pinGroups: PinGroup[];
@@ -127,7 +139,7 @@ export interface JointPositions {
   screws: number[];
 }
 
-export type CutPart = 'side' | 'top' | 'bottom' | 'fixed' | 'adjustable' | 'back';
+export type CutPart = 'side' | 'top' | 'bottom' | 'fixed' | 'adjustable' | 'back' | 'door';
 
 export interface CutRow {
   part: CutPart;
@@ -138,11 +150,13 @@ export interface CutRow {
   b: number;
   /** Thickness */
   t: number;
-  /** Edge banding on the front edge */
-  band: boolean;
+  /** Edge banding: front edge only, all four edges (doors), or none */
+  band: 'front' | 'all' | 'none';
 }
 
-export type HardwareItem = 'camHousing' | 'camBolt' | 'dowel' | 'confirmat' | 'shelfPin' | 'nails' | 'wallAnchor';
+export type HardwareItem =
+  | 'camHousing' | 'camBolt' | 'dowel' | 'confirmat' | 'shelfPin' | 'nails' | 'wallAnchor'
+  | 'hinge' | 'mountingPlate' | 'euroScrew' | 'hingeScrew' | 'handle';
 export type HardwareRow = [item: HardwareItem, qty: number];
 
 export type Warning =
@@ -152,7 +166,26 @@ export type Warning =
   | { code: 'noDowelRoom' }
   | { code: 'pinsSomeCompartments' }
   | { code: 'pinsNoShelves' }
-  | { code: 'tipOver' };
+  | { code: 'tipOver' }
+  | { code: 'doorsNeedFixedShelf' }
+  | { code: 'doorTooWide'; width: number }
+  | { code: 'doorThinBoard' };
+
+/** Where the doors sit, in front-view coordinates (mm from the left / from the floor). */
+export interface DoorLayout {
+  count: 1 | 2;
+  /** Only over the lowest compartment (false also when "lower" fell back to full height) */
+  lower: boolean;
+  width: number;
+  height: number;
+  /** Bottom and top edge of the doors above the floor */
+  bottom: number;
+  top: number;
+  /** Hinge centre heights above the floor (same on both sides) */
+  hinges: number[];
+  /** Left edge of each door */
+  xs: number[];
+}
 
 export interface Plan {
   s: Settings;
@@ -173,6 +206,7 @@ export interface Plan {
   bandLen: number;
   holeCount: number;
   warn: Warning[];
+  doors: DoorLayout | null;
   adjL: number;
   adjD: number;
 }

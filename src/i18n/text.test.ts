@@ -123,8 +123,8 @@ describe('print summary', () => {
 describe('cut list for spreadsheets', () => {
   it('writes German headings, part names and decimal commas', () => {
     const tsv = cutListTsv(DE, [
-      { part: 'side', qty: 2, a: 2020, b: 280, t: 18, band: true },
-      { part: 'back', qty: 1, a: 2018, b: 798.5, t: 3, band: false },
+      { part: 'side', qty: 2, a: 2020, b: 280, t: 18, band: 'front' },
+      { part: 'back', qty: 1, a: 2018, b: 798.5, t: 3, band: 'none' },
     ]).split('\n');
     expect(tsv[0]).toBe('Teil\tAnzahl\tLänge\tBreite\tStärke\tKante');
     expect(tsv[1]).toBe('Seitenwand\t2\t2020\t280\t18\tVorderkante');
@@ -150,5 +150,39 @@ describe('end-edge bores', () => {
   it('gives the distance from the face (half the board thickness)', () => {
     expect(en.panel.endEdge('left', textFor('en').n(18 / 2))).toBe('Left end edge, centred (9 mm)');
     expect(de.panel.endEdge('right', textFor('de').n(19 / 2))).toBe('Rechte Stirnkante, mittig (9,5 mm)');
+  });
+});
+
+describe('doors', () => {
+  const p = plan({ doors: 2 });
+  const side = p.panels.find(x => x.key === 'side')!;
+  const door = p.panels.find(x => x.key === 'door')!;
+
+  it('labels hinge cups and mounting-plate holes', () => {
+    expect(holeLabel(DE, door.holes[0])).toBe('Topfbohrung · Scharnier 1');
+    expect(holeLabel(EN, door.holes[4])).toBe('Hinge cup · hinge 5');
+    const plate = side.holes.find(h => h.purpose === 'hingePlate')!;
+    expect(holeLabel(DE, plate)).toBe('Montageplatte · Scharnier 1');
+    expect(plate).toMatchObject({ sharedPin: true, depth: 11 });
+    expect(panelNote(DE, side, p.s)).toMatch(/dieses Loch auf 11 mm bohren\.$/);
+  });
+
+  it('explains the door sheet and the reversible single door', () => {
+    expect(panelNote(DE, door, p.s)).toMatch(/Scharnierkante zu sich.*spiegelbildliches Paar/);
+    const single = plan({ doors: 1, W: 500 });
+    expect(panelNote(EN, single.panels[0], single.s)).toMatch(/can hang left or right\. Where a mounting-plate hole lands on a shelf-pin hole, drill that hole to 11 mm\.$/);
+    expect(panelNote(EN, single.panels.find(x => x.key === 'door')!, single.s)).not.toMatch(/mirrored pair/);
+  });
+
+  it('adds the doors to the print summary and the cut list', () => {
+    expect(settingsSummary(DE, p.s, p.doors).at(-1)).toBe('2 Türen, volle Höhe');
+    const lower = plan({ doors: 1, doorHeight: 'lower' });
+    expect(settingsSummary(EN, lower.s, lower.doors).at(-1)).toBe('1 door, lower compartment');
+    expect(cutListTsv(DE, p.cut).split('\n').find(l => l.startsWith('Tür'))).toBe('Tür\t2\t2016\t397\t18\tRundum');
+  });
+
+  it('translates the door warnings', () => {
+    expect(warningText(DE, { code: 'doorTooWide', width: 797 })).toMatch(/^Eine einzelne Tür mit 797 mm Breite/);
+    expect(warningText(EN, { code: 'doorsNeedFixedShelf' })).toMatch(/at least one fixed shelf/);
   });
 });

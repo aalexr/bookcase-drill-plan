@@ -24,6 +24,18 @@ export function OverviewDrawing({ plan }: { plan: Plan }) {
         <rect key={i} class="adj" x={T + 1} y={Y(y0 + T)} width={W - 2 * T - 2} height={T} />
       ))}
 
+      {plan.doors && plan.doors.xs.map((x, i) => {
+        const d = plan.doors!;
+        // Hinges on the outer edge of each door (a single door is shown hinged on the left).
+        const hingeX = i === 0 ? x : x + d.width;
+        return (
+          <g key={'door' + i}>
+            <rect class="door" x={x} y={Y(d.top)} width={d.width} height={d.height} />
+            {d.hinges.map(h => <rect key={h} class="hinge-mark" x={hingeX - 3 * u * (i === 0 ? 0 : 1)} y={Y(h) - 12 * u} width={3 * u} height={24 * u} />)}
+          </g>
+        );
+      })}
+
       {/* width */}
       <path class="dimline" d={`M0 ${H + 6 * u}V${yb + 5 * u}M${W} ${H + 6 * u}V${yb + 5 * u}M0 ${yb}H${W}`} />
       <text x={W / 2} y={yb + 15 * u} font-size={fs} text-anchor="middle">{n(W)}</text>

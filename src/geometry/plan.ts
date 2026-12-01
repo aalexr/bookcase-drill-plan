@@ -2,6 +2,7 @@ import type {
   Bore, CamDistance, Compartment, CutRow, Face, HardwareRow, HoleSpecs, HorizontalPanel,
   Joint, JointPositions, Panel, PanelKey, PinGroup, Plan, Settings, Warning,
 } from './types';
+import { addPlateHoles, doorLayout, doorPanel } from './doors';
 
 /** Distance of joint holes and shelf-pin columns from the front and back edges. */
 export const EDGE = 37;
@@ -77,7 +78,7 @@ export function pinGroups(comps: Compartment[], D: number): PinGroup[] {
 }
 
 function sidePanel(s: Settings, sp: HoleSpecs, hz: HorizontalPanel[], comps: Compartment[], jp: JointPositions): Panel {
-  const side: Panel = { key: 'side', qty: 2, len: s.H, dep: s.D, face: 'inside', holes: [], bores: [], pinGroups: [] };
+  const side: Panel = { key: 'side', qty: 2, len: s.H, dep: s.D, face: 'inside', refEdge: 'front', holes: [], bores: [], pinGroups: [] };
   for (const h of hz) {
     // Number fixed shelves only when there is more than one.
     const part = { kind: h.kind, k: s.F > 1 ? h.k : undefined };
@@ -97,12 +98,13 @@ function sidePanel(s: Settings, sp: HoleSpecs, hz: HorizontalPanel[], comps: Com
 }
 
 function horizontal(
-  key: Exclude<PanelKey, 'side'>, qty: number, camFace: Face,
+  key: Exclude<PanelKey, 'side' | 'door'>, qty: number, camFace: Face,
   s: Settings, sp: HoleSpecs, L: number, jp: JointPositions,
 ): Panel {
   const p: Panel = {
     key, qty, len: L, dep: s.D,
     face: s.joint === 'cam' ? camFace : 'none',
+    refEdge: 'front',
     holes: [], bores: [], pinGroups: [],
   };
   for (const end of ['left', 'right'] as const) {
@@ -134,20 +136,28 @@ export function computePlan(s: Settings): Plan {
   ];
   if (s.F > 0) panels.push(horizontal('fixed', s.F, 'underside', s, sp, L, jp));
 
+  const { layout: doors, warn: doorWarn } = doorLayout(s, hz, side.pinGroups);
+  if (doors) {
+    addPlateHoles(side, doors);
+    panels.push(doorPanel(doors));
+  }
+
   // Adjustable shelves: 1 mm play each side, set back 10 mm from the front.
   const adjL = L - 2;
   const adjD = s.D - 10;
   const cut: CutRow[] = [
-    { part: 'side', qty: 2, a: s.H, b: s.D, t: s.T, band: true },
-    { part: 'top', qty: 1, a: L, b: s.D, t: s.T, band: true },
-    { part: 'bottom', qty: 1, a: L, b: s.D, t: s.T, band: true },
+    { part: 'side', qty: 2, a: s.H, b: s.D, t: s.T, band: 'front' },
+    { part: 'top', qty: 1, a: L, b: s.D, t: s.T, band: 'front' },
+    { part: 'bottom', qty: 1, a: L, b: s.D, t: s.T, band: 'front' },
   ];
-  if (s.F) cut.push({ part: 'fixed', qty: s.F, a: L, b: s.D, t: s.T, band: true });
-  if (s.A) cut.push({ part: 'adjustable', qty: s.A, a: adjL, b: adjD, t: s.T, band: true });
-  if (s.back === 'nailed') cut.push({ part: 'back', qty: 1, a: s.H - 2, b: s.W - 2, t: 3, band: false });
+  if (s.F) cut.push({ part: 'fixed', qty: s.F, a: L, b: s.D, t: s.T, band: 'front' });
+  if (s.A) cut.push({ part: 'adjustable', qty: s.A, a: adjL, b: adjD, t: s.T, band: 'front' });
+  if (doors) cut.push({ part: 'door', qty: doors.count, a: doors.height, b: doors.width, t: s.T, band: 'all' });
+  if (s.back === 'nailed') cut.push({ part: 'back', qty: 1, a: s.H - 2, b: s.W - 2, t: 3, band: 'none' });
 
   const boardArea = cut.filter(r => r.t === s.T).reduce((sum, r) => sum + r.qty * r.a * r.b, 0) / 1e6;
-  const bandLen = cut.filter(r => r.band).reduce((sum, r) => sum + r.qty * r.a, 0) / 1000;
+  const bandPerPart = (r: CutRow) => (r.band === 'front' ? r.a : r.band === 'all' ? 2 * (r.a + r.b) : 0);
+  const bandLen = cut.reduce((sum, r) => sum + r.qty * bandPerPart(r), 0) / 1000;
 
   const ends = (s.F + 2) * 2;
   const hw: HardwareRow[] = [];
@@ -159,6 +169,10 @@ export function computePlan(s: Settings): Plan {
   if (jp.screws.length) hw.push(['confirmat', jp.screws.length * ends]);
   if (s.A) hw.push(['shelfPin', s.A * 4]);
   if (s.back === 'nailed') hw.push(['nails', Math.ceil((2 * (s.W + s.H) + (s.F + 2) * L) / 100)]);
+  if (doors) {
+    const hinges = doors.hinges.length * doors.count;
+    hw.push(['hinge', hinges], ['mountingPlate', hinges], ['euroScrew', 2 * hinges], ['hingeScrew', 2 * hinges], ['handle', doors.count]);
+  }
   if (s.H > 1000) hw.push(['wallAnchor', 1]);
 
   const holeCount = panels.reduce((sum, p) => sum + p.qty * (p.holes.length + p.bores.length), 0);
@@ -170,9 +184,10 @@ export function computePlan(s: Settings): Plan {
   if (s.joint === 'cam' && !jp.dowels.length) warn.push({ code: 'noDowelRoom' });
   if (s.pins && s.A && side.pinGroups.length < comps.length) warn.push({ code: 'pinsSomeCompartments' });
   if (s.pins && s.A === 0) warn.push({ code: 'pinsNoShelves' });
+  warn.push(...doorWarn);
   if (s.H > 1000) warn.push({ code: 'tipOver' });
 
-  return { s, sp, L, c, hz, comps, jp, panels, cut, hw, boardArea, bandLen, holeCount, warn, adjL, adjD };
+  return { s, sp, L, c, hz, comps, jp, panels, cut, hw, boardArea, bandLen, holeCount, warn, adjL, adjD, doors };
 }
 
 /** Where to draw the adjustable shelves in the front view: spread round-robin over the compartments. */

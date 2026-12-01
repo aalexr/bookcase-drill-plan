@@ -1,4 +1,4 @@
-import type { BorePurpose, CutPart, Face, HardwareItem, HolePurpose, Joint, PanelKey } from '../geometry/types';
+import type { BorePurpose, CutPart, DoorCount, Face, HardwareItem, HolePurpose, Joint, PanelKey } from '../geometry/types';
 
 /**
  * English texts. This object's shape is the `Messages` type, so every other language must
@@ -42,6 +42,13 @@ export const en = {
     backPanel: 'Back panel',
     backNailed: '3 mm hardboard, nailed on',
     backNone: 'No back panel',
+    doors: 'Doors',
+    doorCount: 'Doors',
+    doorOptions: { 0: 'No doors', 1: '1 door', 2: '2 doors' } satisfies Record<DoorCount, string>,
+    doorHeight: 'Door height',
+    doorFull: 'Full height',
+    doorLower: 'Lower compartment only',
+    doorsHint: 'Doors cover the front of the case and hang on Ø35 mm cup hinges. A single door can hang on either side: both side panels get the mounting-plate holes.',
     reset: 'Reset to example',
   },
 
@@ -55,6 +62,7 @@ export const en = {
     banding: 'Edge banding',
     ok: 'No problems found with these dimensions.',
     drawingLabel: 'Front view of the bookcase',
+    doorsCaption: 'Doors are drawn as outlines; the marks show the hinges.',
   },
 
   warnings: {
@@ -65,6 +73,9 @@ export const en = {
     pinsSomeCompartments: 'Some compartments are too short for shelf-pin holes, so adjustable shelves only fit in the taller ones.',
     pinsNoShelves: 'Shelf-pin holes are on, but there are no adjustable shelves in the cut list.',
     tipOver: 'A bookcase this tall can tip over. Anchor it to the wall.',
+    doorsNeedFixedShelf: 'Doors for the lower compartment need at least one fixed shelf, so the doors are planned at full height.',
+    doorTooWide: (w: string) => `A single door ${w} mm wide is heavy and swings far into the room. Above 600 mm, two doors work better.`,
+    doorThinBoard: 'Ø35 hinge cups need doors at least 16 mm thick.',
   },
 
   cut: {
@@ -81,8 +92,10 @@ export const en = {
       fixed: 'Fixed shelf',
       adjustable: 'Adjustable shelf',
       back: 'Back panel (hardboard)',
+      door: 'Door',
     } satisfies Record<CutPart, string>,
     bandFront: 'Front edge',
+    bandAll: 'All edges',
     bandNone: '—',
     hint: "Length runs along the wood grain or the board's long direction. Adjustable shelves are 2 mm shorter so they slide in, and 10 mm shallower so they sit back from the front.",
   },
@@ -93,6 +106,7 @@ export const en = {
     dowel: 'Dowel',
     screw: 'Confirmat screw',
     pin: 'Shelf pin',
+    hinge: 'Hinge',
     bore: 'Bore drilled into the end edge',
     enlarged: 'Hole circles are enlarged for legibility',
   },
@@ -103,6 +117,7 @@ export const en = {
       top: 'Top',
       bottom: 'Bottom',
       fixed: 'Fixed shelf',
+      door: 'Door',
     } satisfies Record<PanelKey, string>,
     /** Names of the horizontal panels a side-panel hole connects to */
     part: {
@@ -114,6 +129,7 @@ export const en = {
       inside: 'Inside face',
       underside: 'Underside',
       topFace: 'Top face',
+      doorBack: 'Back of door',
       none: '—',
     } satisfies Record<Face, string>,
     alongSide: 'From bottom end',
@@ -121,17 +137,25 @@ export const en = {
     endsSide: ['◂ BOTTOM END', 'TOP END ▸'] as [string, string],
     endsHorizontal: ['◂ LEFT END', 'RIGHT END ▸'] as [string, string],
     frontEdge: 'FRONT EDGE · numbers on the left are from here',
+    hingeEdge: 'HINGE EDGE · numbers on the left are from here',
+    /** Short versions for narrow drawings */
+    frontEdgeShort: 'FRONT EDGE',
+    hingeEdgeShort: 'HINGE EDGE',
     pinRows: (n: number) => `${n} rows · 32 apart`,
     drawingLabel: (name: string) => `${name} drilling drawing`,
     printSheet: 'Print sheet',
-    cols: { hole: 'Hole', face: 'Face / edge', fromFront: 'From front edge', size: 'Ø × depth' },
+    cols: { hole: 'Hole', face: 'Face / edge', fromFront: 'From front edge', fromHinge: 'From hinge edge', size: 'Ø × depth' },
     holes: {
       camBolt: 'Cam bolt',
       dowel: 'Dowel',
       confirmat: 'Confirmat',
       pin: 'Shelf pin',
       camHousing: 'Cam housing',
+      hingeCup: 'Hinge cup',
+      hingePlate: 'Mounting plate',
     } satisfies Record<HolePurpose, string>,
+    hingeNo: (k: number) => `hinge ${k}`,
+    noteSharedPins: (depth: string) => ` Where a mounting-plate hole lands on a shelf-pin hole, drill that hole to ${depth} mm.`,
     bores: {
       camBoltBore: 'Cam bolt bore',
       dowel: 'Dowel',
@@ -151,6 +175,9 @@ export const en = {
     noteSameQty: (n: number) => ` All ${n} are drilled the same way.`,
     noteCam: (face: 'underside' | 'topFace') => `Cam housings go in the ${face === 'underside' ? 'underside' : 'top face'} so they are hidden once assembled. Each end also gets bores drilled straight into the end edge (dashed). They meet the cam housings, which is how the cam grips the bolt.`,
     noteEndsOnly: 'All holes go straight into the end edges (dashed in the drawing). Use a dowel jig to keep them square and centred.',
+    noteSideDoor: ' The mounting-plate holes are on both sides, so the door can hang left or right.',
+    noteDoor: 'Lay the door back side up with the hinge edge towards you. Drill the Ø35 cups with a Forstner bit and a depth stop. Set each hinge square in its cup and mark its screw holes through the hinge.',
+    noteDoorPair: ' Both doors are drilled the same way: measured from the hinge edge, they come out as a mirrored pair.',
   },
 
   hardware: {
@@ -164,6 +191,11 @@ export const en = {
       shelfPin: 'Shelf pins Ø5',
       nails: 'Panel nails ~20 mm (about every 100 mm)',
       wallAnchor: 'Wall anchor kit (tip-over restraint)',
+      hinge: 'Cup hinges Ø35, full overlay',
+      mountingPlate: 'Mounting plates, 0 mm (32 mm hole spacing)',
+      euroScrew: 'Euro screws 6.3 × 10.5 for the mounting plates',
+      hingeScrew: 'Chipboard screws 3.5 × 16 for the hinge cups',
+      handle: 'Door handles or knobs',
     } satisfies Record<HardwareItem, string>,
     hint: 'Buy a few spares of the small parts.',
   },
@@ -180,6 +212,8 @@ export const en = {
     fittings: (b: string) => `Cam lock sizes vary by brand. Compare the Ø15 housing depth and the ${b} mm distance from the panel end with your fitting's datasheet.`,
     forstnerTitle: 'Use a Forstner bit for cams',
     forstner: 'A 15 mm Forstner bit gives a clean, flat-bottomed housing. Drill slowly and stop at the depth mark.',
+    hingesTitle: 'Check the hinges',
+    hinges: (fromEdge: string) => `This plan assumes full-overlay hinges with the cup centre ${fromEdge} mm from the door edge and 0 mm mounting plates. Compare with your hinge's datasheet, and keep adjustable shelves away from hinge height: hinges and plates stick out into the case.`,
     testTitle: 'Test on an offcut first',
     test: 'Drill one complete joint in scrap and put it together before drilling the real panels.',
   },
@@ -197,6 +231,7 @@ export const en = {
     } satisfies Record<Joint, (b: string) => string>,
     backNailed: '3 mm hardboard back',
     backNone: 'No back panel',
+    doors: (count: 1 | 2, lower: boolean) => `${count === 1 ? '1 door' : '2 doors'}, ${lower ? 'lower compartment' : 'full height'}`,
   },
 };
 

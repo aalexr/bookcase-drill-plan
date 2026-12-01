@@ -7,6 +7,7 @@ thickness, number of shelves and joint type. You get:
 - a cut list (copyable into a spreadsheet)
 - a drilling drawing and hole table for every panel (32 mm system)
 - a hardware list
+- optional doors (1 or 2, full height or lower compartment) with hinge-cup and mounting-plate holes
 - print-ready output: the whole plan (one A4 page per panel) or a single sheet
 - English and German (Deutsch), with the terms used in German DIY stores
 
@@ -36,7 +37,8 @@ Vitest 5's optional peer dependencies.
 src/
   geometry/          All calculations. Pure TypeScript, no UI code.
     plan.ts          Panels, hole positions, cut list, hardware, warnings
-    plan.test.ts     Tests for the above
+    doors.ts         Door sizes, hinge positions, hinge-cup and mounting-plate holes
+    *.test.ts        Tests for the above
     settings.ts      Defaults, input limits, loading saved settings
     format.ts        Number formatting
     types.ts         Shared types
@@ -86,7 +88,17 @@ Constants at the top of `src/geometry/plan.ts`:
 - `PIN_MARGIN = 64` – keeps pin holes away from fixed panels
 - `holeSpecs()` – hole diameters and depths for cam locks, dowels, Confirmat screws and pins
 
-Cam-lock dimensions vary by manufacturer. Check them against your fitting's datasheet and
+Doors (`src/geometry/doors.ts`, constant `DOOR`):
+
+- full-overlay doors on Ø35 mm cup hinges with 0 mm mounting plates; gaps of 1.5 mm at the
+  sides, 3 mm between two doors and 2 mm top and bottom
+- hinge cups Ø35 × 13, centre 21.5 mm from the door edge (4 mm drilling distance)
+- 2 to 5 hinges depending on door height, about 100 mm from the door ends, moved clear of
+  fixed shelves and snapped onto the shelf-pin grid so the mounting-plate holes (Ø5, 32 mm
+  apart, 37 mm from the front) reuse pin holes where possible
+- both side panels get the mounting-plate holes, so a single door can hang left or right
+
+Cam-lock and hinge dimensions vary by manufacturer. Check them against your fitting's datasheet and
 drill a test joint in an offcut before drilling real panels.
 
 ## Deployment
