@@ -42,6 +42,9 @@ export const en = {
     backPanel: 'Back panel',
     backNailed: '3 mm hardboard, nailed on',
     backNone: 'No back panel',
+    plinth: 'Plinth',
+    plinthHeight: 'Plinth height',
+    plinthHint: '0 = no plinth. The bottom shelf is raised by this much, and a plinth rail set back 20 mm closes the gap at the front. The rail is doweled to the underside of the bottom shelf, so the bookcase still comes apart.',
     doors: 'Doors',
     doorCount: 'Doors',
     doorOptions: { 0: 'No doors', 1: '1 door', 2: '2 doors' } satisfies Record<DoorCount, string>,
@@ -93,6 +96,7 @@ export const en = {
       adjustable: 'Adjustable shelf',
       back: 'Back panel (hardboard)',
       door: 'Door',
+      plinth: 'Plinth rail',
     } satisfies Record<CutPart, string>,
     bandFront: 'Front edge',
     bandAll: 'All edges',
@@ -108,6 +112,7 @@ export const en = {
     pin: 'Shelf pin',
     hinge: 'Hinge',
     bore: 'Bore drilled into the end edge',
+    otherFace: 'Dashed circle: drilled from the other face',
     enlarged: 'Hole circles are enlarged for legibility',
   },
 
@@ -118,6 +123,7 @@ export const en = {
       bottom: 'Bottom',
       fixed: 'Fixed shelf',
       door: 'Door',
+      plinth: 'Plinth rail',
     } satisfies Record<PanelKey, string>,
     /** Names of the horizontal panels a side-panel hole connects to */
     part: {
@@ -141,10 +147,12 @@ export const en = {
     /** Short versions for narrow drawings */
     frontEdgeShort: 'FRONT EDGE',
     hingeEdgeShort: 'HINGE EDGE',
+    floorEdge: 'BOTTOM EDGE · stands on the floor',
+    floorEdgeShort: 'BOTTOM EDGE',
     pinRows: (n: number) => `${n} rows · 32 apart`,
     drawingLabel: (name: string) => `${name} drilling drawing`,
     printSheet: 'Print sheet',
-    cols: { hole: 'Hole', face: 'Face / edge', fromFront: 'From front edge', fromHinge: 'From hinge edge', size: 'Ø × depth' },
+    cols: { hole: 'Hole', face: 'Face / edge', fromFront: 'From front edge', fromHinge: 'From hinge edge', position: 'Position', size: 'Ø × depth' },
     holes: {
       camBolt: 'Cam bolt',
       dowel: 'Dowel',
@@ -153,6 +161,7 @@ export const en = {
       camHousing: 'Cam housing',
       hingeCup: 'Hinge cup',
       hingePlate: 'Mounting plate',
+      plinthDowel: 'Dowel for plinth rail',
     } satisfies Record<HolePurpose, string>,
     hingeNo: (k: number) => `hinge ${k}`,
     noteSharedPins: (depth: string) => ` Where a mounting-plate hole lands on a shelf-pin hole, drill that hole to ${depth} mm.`,
@@ -167,8 +176,11 @@ export const en = {
     pinEvery: (rows: number) => `every 32 (${rows} rows)`,
     and: (a: string, b: string) => `${a} and ${b}`,
     /** `half` is half the board thickness: the bore's distance from either face */
-    endEdge: (end: 'left' | 'right', half: string) => `${end === 'left' ? 'Left' : 'Right'} end edge, centred (${half} mm)`,
+    endEdge: (end: 'left' | 'right', half: string) => `${end === 'left' ? 'Left' : 'Right'} end edge, centred (${half}\u00a0mm)`,
     intoEnd: 'into end',
+    bothEnds: (half: string) => `Both end edges, centred (${half}\u00a0mm)`,
+    topEdge: (half: string) => `Top edge, centred (${half}\u00a0mm)`,
+    intoTopEdge: 'into top edge',
     through: 'through',
     noteSide: 'Drill both sides with these numbers on their inside faces. Every hole is measured from the front edge and the bottom end, so the two sides come out as mirror images automatically.',
     noteSideScrew: ' Confirmat holes go right through: drill from the inside face and countersink to Ø10 on the outside.',
@@ -178,6 +190,8 @@ export const en = {
     noteSideDoor: ' The mounting-plate holes are on both sides, so the door can hang left or right.',
     noteDoor: 'Lay the door back side up with the hinge edge towards you. Drill the Ø35 cups with a Forstner bit and a depth stop. Set each hinge square in its cup and mark its screw holes through the hinge.',
     noteDoorPair: ' Both doors are drilled the same way: measured from the hinge edge, they come out as a mirrored pair.',
+    noteBottomPlinth: (y: string) => ` The underside also gets dowel holes for the plinth rail, ${y} mm from the front edge (dashed in the drawing).`,
+    notePlinth: (setback: string) => `Drill the dowel holes straight down into the top edge, centred in the thickness. Glue the dowels into the rail, then press the bottom shelf onto them. The rail sits ${setback} mm behind the front edge.`,
   },
 
   hardware: {
@@ -232,6 +246,7 @@ export const en = {
     backNailed: '3 mm hardboard back',
     backNone: 'No back panel',
     doors: (count: 1 | 2, lower: boolean) => `${count === 1 ? '1 door' : '2 doors'}, ${lower ? 'lower compartment' : 'full height'}`,
+    plinth: (h: string) => `${h} mm plinth`,
   },
 };
 

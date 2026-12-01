@@ -5,7 +5,7 @@ import type { Settings } from '../geometry/types';
 import { de } from './de';
 import { en } from './en';
 import {
-  boreLabel, cutListTsv, detectLang, holeLabel, holeSize, panelNote, settingsSummary, textFor, warningText,
+  boreEdge, boreLabel, cutListTsv, detectLang, holeLabel, holeSize, panelNote, settingsSummary, textFor, warningText,
 } from './text';
 
 const EN = textFor('en');
@@ -148,8 +148,8 @@ describe('language detection', () => {
 
 describe('end-edge bores', () => {
   it('gives the distance from the face (half the board thickness)', () => {
-    expect(en.panel.endEdge('left', textFor('en').n(18 / 2))).toBe('Left end edge, centred (9 mm)');
-    expect(de.panel.endEdge('right', textFor('de').n(19 / 2))).toBe('Rechte Stirnkante, mittig (9,5 mm)');
+    expect(en.panel.endEdge('left', textFor('en').n(18 / 2))).toBe('Left end edge, centred (9\u00a0mm)');
+    expect(de.panel.endEdge('right', textFor('de').n(19 / 2))).toBe('Rechte Stirnkante, mittig (9,5\u00a0mm)');
   });
 });
 
@@ -184,5 +184,29 @@ describe('doors', () => {
   it('translates the door warnings', () => {
     expect(warningText(DE, { code: 'doorTooWide', width: 797 })).toMatch(/^Eine einzelne Tür mit 797 mm Breite/);
     expect(warningText(EN, { code: 'doorsNeedFixedShelf' })).toMatch(/at least one fixed shelf/);
+  });
+});
+
+describe('plinth', () => {
+  const p = plan({ P: 80 });
+  const bottom = p.panels.find(x => x.key === 'bottom')!;
+  const rail = p.panels.find(x => x.key === 'plinth')!;
+
+  it('labels the rail, its top-edge bores and the dowel holes under the bottom panel', () => {
+    expect(DE.m.panel.names.plinth).toBe('Sockelblende');
+    expect(boreEdge(DE, rail.bores[0], 18)).toBe('Obere Kante, mittig (9\u00a0mm)');
+    expect(boreEdge(EN, bottom.bores[0], 18)).toBe('Left end edge, centred (9\u00a0mm)');
+    expect(holeLabel(DE, bottom.holes.find(h => h.purpose === 'plinthDowel')!)).toBe('Holzdübel für Sockelblende');
+  });
+
+  it('explains the rail and the extra holes in the bottom panel', () => {
+    expect(panelNote(EN, rail, p.s)).toMatch(/The rail sits 20 mm behind the front edge\.$/);
+    expect(panelNote(DE, bottom, p.s)).toMatch(/Dübelbohrungen für die Sockelblende, 29 mm von der Vorderkante/);
+    expect(panelNote(EN, p.panels.find(x => x.key === 'top')!, p.s)).not.toMatch(/plinth/);
+  });
+
+  it('adds the plinth to the print summary and the cut list', () => {
+    expect(settingsSummary(DE, p.s, p.doors).at(-1)).toBe('80 mm Sockel');
+    expect(cutListTsv(EN, p.cut).split('\n').find(l => l.startsWith('Plinth'))).toBe('Plinth rail\t1\t764\t80\t18\t—');
   });
 });

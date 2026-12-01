@@ -108,6 +108,7 @@ table{width:100%; border-collapse:collapse; font-size:13.5px}
 th{font-weight:500; text-align:left; color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.05em; padding:6px 10px; border-bottom:1px solid var(--line); white-space:nowrap}
 td{padding:6px 10px; border-bottom:1px solid var(--grid); vertical-align:top}
 td.num{font-family:var(--f-mono); font-variant-numeric:tabular-nums; white-space:nowrap}
+td.num.list{white-space:normal; min-width:12ch}
 tr.pin-row td{color:var(--pin)}
 td .dot{display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:7px; vertical-align:0}
 
@@ -211,3 +212,9 @@ svg .h-hinge{fill:var(--hinge)}
 svg .ring-hinge{fill:var(--hinge); fill-opacity:.16; stroke:var(--hinge); stroke-width:1.5px; vector-effect:non-scaling-stroke}
 svg .door{fill:var(--hinge); fill-opacity:.06; stroke:var(--hinge); stroke-width:1.4px; vector-effect:non-scaling-stroke}
 svg .hinge-mark{fill:var(--hinge)}
+
+/* ---------- Plinth ---------- */
+svg .plinth{fill-opacity:.7}
+svg .other-face{fill:none; stroke-width:1.4px; stroke-dasharray:3 2; vector-effect:non-scaling-stroke}
+svg .h-ring-dowel{stroke:var(--dowel)}
+.sw.other{background:none; border:1.5px dashed var(--muted)}

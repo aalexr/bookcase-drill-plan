@@ -64,7 +64,8 @@ export function doorLayout(s: Settings, hz: HorizontalPanel[], groups: PinGroup[
     warn.push({ code: 'doorsNeedFixedShelf' });
     lower = false;
   }
-  const bottom = DOOR.reveal;
+  // Doors cover the bottom panel's front edge; a plinth below stays visible.
+  const bottom = s.P + DOOR.reveal;
   // Lower doors stop at the middle of the first fixed shelf's front edge.
   const top = lower ? hz[1].yc - DOOR.sideGap : s.H - DOOR.reveal;
   const height = top - bottom;

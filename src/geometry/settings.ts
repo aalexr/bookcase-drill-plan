@@ -3,8 +3,11 @@ import type { NumericSetting, Settings } from './types';
 export const DEFAULTS: Settings = {
   W: 800, H: 2020, D: 280, T: 18, F: 1, A: 4,
   joint: 'cam', B: 34, pins: true, back: 'nailed',
-  doors: 0, doorHeight: 'full',
+  doors: 0, doorHeight: 'full', P: 0,
 };
+
+/** A plinth lower than this has no room for its rail; anything between 0 and this is raised to it. */
+export const MIN_PLINTH = 40;
 
 export const LIMITS: Record<NumericSetting, [min: number, max: number]> = {
   W: [300, 1200],
@@ -13,6 +16,7 @@ export const LIMITS: Record<NumericSetting, [min: number, max: number]> = {
   T: [12, 25],
   F: [0, 6],
   A: [0, 20],
+  P: [0, 150],
 };
 
 export const NUMERIC_KEYS = Object.keys(LIMITS) as NumericSetting[];
@@ -23,7 +27,8 @@ export function clampSetting(key: NumericSetting, raw: string | number): number 
   if (!Number.isFinite(v)) v = DEFAULTS[key];
   const [min, max] = LIMITS[key];
   v = Math.min(max, Math.max(min, v));
-  if (key === 'F' || key === 'A') v = Math.round(v);
+  if (key === 'F' || key === 'A' || key === 'P') v = Math.round(v);
+  if (key === 'P' && v > 0 && v < MIN_PLINTH) v = MIN_PLINTH;
   return v;
 }
 

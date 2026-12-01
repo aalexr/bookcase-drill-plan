@@ -3,6 +3,7 @@ import type {
   Joint, JointPositions, Panel, PanelKey, PinGroup, Plan, Settings, Warning,
 } from './types';
 import { addPlateHoles, doorLayout, doorPanel } from './doors';
+import { addPlinthDowels, plinthDowelXs, plinthRail } from './plinth';
 
 /** Distance of joint holes and shelf-pin columns from the front and back edges. */
 export const EDGE = 37;
@@ -51,12 +52,12 @@ export function holeSpecs(T: number, B: CamDistance): HoleSpecs {
   };
 }
 
-/** Panels between the sides, bottom to top, with their centre heights. */
+/** Panels between the sides, bottom to top, with their centre heights. A plinth raises the bottom panel. */
 export function horizontalPanels(s: Settings): { hz: HorizontalPanel[]; comps: Compartment[]; c: number } {
-  const Hi = s.H - 2 * s.T;
+  const Hi = s.H - s.P - 2 * s.T;
   const c = (Hi - s.F * s.T) / (s.F + 1);
-  const hz: HorizontalPanel[] = [{ kind: 'bottom', yc: s.T / 2 }];
-  for (let k = 1; k <= s.F; k++) hz.push({ kind: 'fixed', k, yc: s.T + k * c + (k - 1) * s.T + s.T / 2 });
+  const hz: HorizontalPanel[] = [{ kind: 'bottom', yc: s.P + s.T / 2 }];
+  for (let k = 1; k <= s.F; k++) hz.push({ kind: 'fixed', k, yc: s.P + s.T + k * c + (k - 1) * s.T + s.T / 2 });
   hz.push({ kind: 'top', yc: s.H - s.T / 2 });
   const comps: Compartment[] = [];
   for (let i = 0; i < hz.length - 1; i++) comps.push({ lo: hz[i].yc + s.T / 2, hi: hz[i + 1].yc - s.T / 2 });
@@ -98,7 +99,7 @@ function sidePanel(s: Settings, sp: HoleSpecs, hz: HorizontalPanel[], comps: Com
 }
 
 function horizontal(
-  key: Exclude<PanelKey, 'side' | 'door'>, qty: number, camFace: Face,
+  key: Exclude<PanelKey, 'side' | 'door' | 'plinth'>, qty: number, camFace: Face,
   s: Settings, sp: HoleSpecs, L: number, jp: JointPositions,
 ): Panel {
   const p: Panel = {
@@ -129,12 +130,13 @@ export function computePlan(s: Settings): Plan {
   const jp = jointPositions(s.D, s.joint);
 
   const side = sidePanel(s, sp, hz, comps, jp);
-  const panels: Panel[] = [
-    side,
-    horizontal('top', 1, 'underside', s, sp, L, jp),
-    horizontal('bottom', 1, 'topFace', s, sp, L, jp),
-  ];
+  const bottom = horizontal('bottom', 1, 'topFace', s, sp, L, jp);
+  const panels: Panel[] = [side, horizontal('top', 1, 'underside', s, sp, L, jp), bottom];
   if (s.F > 0) panels.push(horizontal('fixed', s.F, 'underside', s, sp, L, jp));
+  if (s.P > 0) {
+    addPlinthDowels(bottom, s, sp, L);
+    panels.push(plinthRail(s, sp, L));
+  }
 
   const { layout: doors, warn: doorWarn } = doorLayout(s, hz, side.pinGroups);
   if (doors) {
@@ -153,6 +155,7 @@ export function computePlan(s: Settings): Plan {
   if (s.F) cut.push({ part: 'fixed', qty: s.F, a: L, b: s.D, t: s.T, band: 'front' });
   if (s.A) cut.push({ part: 'adjustable', qty: s.A, a: adjL, b: adjD, t: s.T, band: 'front' });
   if (doors) cut.push({ part: 'door', qty: doors.count, a: doors.height, b: doors.width, t: s.T, band: 'all' });
+  if (s.P > 0) cut.push({ part: 'plinth', qty: 1, a: L, b: s.P, t: s.T, band: 'none' });
   if (s.back === 'nailed') cut.push({ part: 'back', qty: 1, a: s.H - 2, b: s.W - 2, t: 3, band: 'none' });
 
   const boardArea = cut.filter(r => r.t === s.T).reduce((sum, r) => sum + r.qty * r.a * r.b, 0) / 1e6;
@@ -165,7 +168,8 @@ export function computePlan(s: Settings): Plan {
     hw.push(['camHousing', jp.cams.length * ends]);
     hw.push(['camBolt', jp.cams.length * ends]);
   }
-  if (jp.dowels.length) hw.push(['dowel', jp.dowels.length * ends]);
+  const dowels = jp.dowels.length * ends + (s.P > 0 ? plinthDowelXs(L).length : 0);
+  if (dowels) hw.push(['dowel', dowels]);
   if (jp.screws.length) hw.push(['confirmat', jp.screws.length * ends]);
   if (s.A) hw.push(['shelfPin', s.A * 4]);
   if (s.back === 'nailed') hw.push(['nails', Math.ceil((2 * (s.W + s.H) + (s.F + 2) * L) / 100)]);

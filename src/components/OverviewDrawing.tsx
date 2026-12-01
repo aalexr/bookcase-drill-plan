@@ -20,6 +20,7 @@ export function OverviewDrawing({ plan }: { plan: Plan }) {
       <rect class="pnl" x={0} y={0} width={T} height={H} />
       <rect class="pnl" x={W - T} y={0} width={T} height={H} />
       {hz.map(h => <rect key={h.kind + (h.k ?? '')} class="pnl" x={T} y={Y(h.yc + T / 2)} width={W - 2 * T} height={T} />)}
+      {s.P > 0 && <rect class="pnl plinth" x={T} y={Y(s.P)} width={W - 2 * T} height={s.P} />}
       {adjustableShelfPositions(plan).map((y0, i) => (
         <rect key={i} class="adj" x={T + 1} y={Y(y0 + T)} width={W - 2 * T - 2} height={T} />
       ))}

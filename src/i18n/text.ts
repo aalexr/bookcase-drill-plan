@@ -6,6 +6,7 @@ import { fmt, type Lang } from '../geometry/format';
 import type { Bore, CutRow, DoorLayout, Hole, HoleSpec, Panel, Settings, Warning } from '../geometry/types';
 import { de } from './de';
 import { en, type Messages } from './en';
+import { PLINTH } from '../geometry/plinth';
 
 export type { Lang };
 export const LANGS: Lang[] = ['en', 'de'];
@@ -49,6 +50,7 @@ export function panelName({ m }: Text, p: Panel): string {
 
 export function panelNote({ m, n }: Text, p: Panel, s: Settings): string {
   if (p.key === 'door') return m.panel.noteDoor + (p.qty > 1 ? m.panel.noteDoorPair : '');
+  if (p.key === 'plinth') return m.panel.notePlinth(n(PLINTH.setback));
   if (p.key === 'side') {
     const shared = p.holes.find(h => h.sharedPin);
     return m.panel.noteSide
@@ -57,8 +59,10 @@ export function panelNote({ m, n }: Text, p: Panel, s: Settings): string {
       + (shared && typeof shared.depth === 'number' ? m.panel.noteSharedPins(n(shared.depth)) : '');
   }
   const qty = p.qty > 1 ? m.panel.noteSameQty(p.qty) : '';
-  if (p.face === 'underside' || p.face === 'topFace') return m.panel.noteCam(p.face) + qty;
-  return m.panel.noteEndsOnly + qty;
+  const plinth = p.holes.find(h => h.purpose === 'plinthDowel');
+  const plinthNote = plinth ? m.panel.noteBottomPlinth(n(plinth.y)) : '';
+  if (p.face === 'underside' || p.face === 'topFace') return m.panel.noteCam(p.face) + plinthNote + qty;
+  return m.panel.noteEndsOnly + plinthNote + qty;
 }
 
 export function warningText({ m, n }: Text, w: Warning): string {
@@ -79,9 +83,15 @@ export function settingsSummary({ m, n }: Text, s: Settings, doors?: DoorLayout 
     m.print.joint[s.joint](n(s.B)),
     s.back === 'nailed' ? m.print.backNailed : m.print.backNone,
   ];
+  if (s.P > 0) lines.push(m.print.plinth(n(s.P)));
   // Use the layout, not the setting: "lower" falls back to full height without a fixed shelf.
   if (doors) lines.push(m.print.doors(doors.count, doors.lower));
   return lines;
+}
+
+/** Which edge a bore goes into: "Left end edge, centred (9 mm)" or "Top edge, centred (9 mm)". */
+export function boreEdge({ m, n }: Text, b: Bore, T: number): string {
+  return b.end === 'top' ? m.panel.topEdge(n(T / 2)) : m.panel.endEdge(b.end, n(T / 2));
 }
 
 /** Edge-banding cell for the cut list. */

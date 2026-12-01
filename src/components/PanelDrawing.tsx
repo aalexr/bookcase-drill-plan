@@ -12,6 +12,8 @@ function displayRadius(dia: number, minR: number) {
 
 function HoleMark({ h, cy, minR }: { h: Hole; cy: number; minR: number }) {
   const r = displayRadius(h.dia, minR);
+  // Drilled from the other face (plinth dowels under the bottom panel): dashed outline.
+  if (h.face) return <circle class={`other-face h-ring-${h.type}`} cx={h.x} cy={cy} r={r} />;
   if (h.type === 'cam' && h.dia >= 10) {
     return (
       <g>
@@ -56,7 +58,10 @@ export function PanelDrawing({ panel: p }: { panel: Panel }) {
 
   // Dimensions along the length (above the panel). Each label takes the lowest of three rows
   // where it doesn't touch its neighbour; shelf-pin range ends are labelled the same way.
-  const holeXs = uniqSorted(p.holes.filter(h => !h.grouped).map(h => h.x));
+  const holeXs = uniqSorted([
+    ...p.holes.filter(h => !h.grouped).map(h => h.x),
+    ...p.bores.flatMap(b => (b.end === 'top' && b.x !== undefined ? [b.x] : [])),
+  ]);
   const pinEnds = p.pinGroups.flatMap(g => [g.start, g.start + (g.rows - 1) * STEP]).filter(x => !holeXs.includes(x));
   const labels = [
     ...holeXs.map(x => ({ x, pin: false })),
@@ -81,14 +86,18 @@ export function PanelDrawing({ panel: p }: { panel: Panel }) {
   }
   const padL = 56 * u, padR = 22 * u, padB = 44 * u;
   // The long edge label explains the measurements; narrow drawings get the short one.
-  const longEdge = p.refEdge === 'hinge' ? m.panel.hingeEdge : m.panel.frontEdge;
-  const edgeLabel = longEdge.length * 0.62 * fs < len * 0.95 ? longEdge : p.refEdge === 'hinge' ? m.panel.hingeEdgeShort : m.panel.frontEdgeShort;
+  const [longEdge, shortEdge] =
+    p.refEdge === 'hinge' ? [m.panel.hingeEdge, m.panel.hingeEdgeShort]
+    : p.refEdge === 'floor' ? [m.panel.floorEdge, m.panel.floorEdgeShort]
+    : [m.panel.frontEdge, m.panel.frontEdgeShort];
+  const edgeLabel = longEdge.length * 0.62 * fs < len * 0.95 ? longEdge : shortEdge;
   const padT = (46 + 14 * Math.max(0, maxRow - 1)) * u;
 
   // Dimensions from the front edge (left of the panel); skip labels that would overlap.
   const leftDims: JSX.Element[] = [];
   let lastY = -1e9;
-  for (const y of uniqSorted([...p.holes.map(h => h.y), ...p.bores.map(b => b.y)])) {
+  // (Bores into the top edge have no distance from the front, so they get no label here.)
+  for (const y of uniqSorted([...p.holes.map(h => h.y), ...p.bores.filter(b => b.end !== 'top').map(b => b.y)])) {
     if (y - lastY < 13 * u) continue;
     lastY = y;
     leftDims.push(
@@ -107,6 +116,10 @@ export function PanelDrawing({ panel: p }: { panel: Panel }) {
       {p.bores.map((b, i) => {
         const h = Math.max(b.dia, 2.4 * u);
         const depth = typeof b.depth === 'number' ? b.depth : 0;
+        if (b.end === 'top') {
+          // Straight down from the top edge
+          return <rect key={'b' + i} class={`bore b-${b.type}`} x={(b.x ?? 0) - h / 2} y={0} width={h} height={depth} />;
+        }
         const x0 = b.end === 'left' ? 0 : len - depth;
         return <rect key={'b' + i} class={`bore b-${b.type}`} x={x0} y={Y(b.y) - h / 2} width={depth} height={h} />;
       })}

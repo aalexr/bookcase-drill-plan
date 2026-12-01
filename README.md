@@ -8,6 +8,7 @@ thickness, number of shelves and joint type. You get:
 - a drilling drawing and hole table for every panel (32 mm system)
 - a hardware list
 - optional doors (1 or 2, full height or lower compartment) with hinge-cup and mounting-plate holes
+- optional plinth (40–150 mm) with a set-back plinth rail
 - print-ready output: the whole plan (one A4 page per panel) or a single sheet
 - English and German (Deutsch), with the terms used in German DIY stores
 
@@ -38,6 +39,7 @@ src/
   geometry/          All calculations. Pure TypeScript, no UI code.
     plan.ts          Panels, hole positions, cut list, hardware, warnings
     doors.ts         Door sizes, hinge positions, hinge-cup and mounting-plate holes
+    plinth.ts        Plinth rail and its dowels
     *.test.ts        Tests for the above
     settings.ts      Defaults, input limits, loading saved settings
     format.ts        Number formatting
@@ -97,6 +99,13 @@ Doors (`src/geometry/doors.ts`, constant `DOOR`):
   fixed shelves and snapped onto the shelf-pin grid so the mounting-plate holes (Ø5, 32 mm
   apart, 37 mm from the front) reuse pin holes where possible
 - both side panels get the mounting-plate holes, so a single door can hang left or right
+
+Plinth (`src/geometry/plinth.ts`, constant `PLINTH`):
+
+- the bottom panel sits on top of the plinth; everything above moves up with it
+- a plinth rail between the side panels, set back 20 mm, doweled into the underside of the
+  bottom panel (Ø8 dowels about every 200 mm, 50 mm from the ends), so a cam-lock case still
+  comes apart
 
 Cam-lock and hinge dimensions vary by manufacturer. Check them against your fitting's datasheet and
 drill a test joint in an offcut before drilling real panels.

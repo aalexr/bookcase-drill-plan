@@ -91,6 +91,10 @@ export function SettingsForm({ settings, raw, setNumber, commitNumber, setChoice
           </select>
         </div>
       </Group>
+      <Group title={f.plinth}>
+        {num('P', f.plinthHeight, 'mm')}
+        <p class="hint">{f.plinthHint}</p>
+      </Group>
       <Group title={f.doors}>
         <div class="field">
           <label for="in-doors">{f.doorCount}</label>

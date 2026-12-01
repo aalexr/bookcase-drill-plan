@@ -118,6 +118,7 @@ export function Legend({ plan }: { plan: Plan }) {
       {jp.screws.length > 0 && <span><i class="sw screw" />{l.screw}</span>}
       {s.pins && <span><i class="sw pin" />{l.pin}</span>}
       {plan.doors && <span><i class="sw hinge" />{l.hinge}</span>}
+      {s.P > 0 && <span><i class="sw other" />{l.otherFace}</span>}
       <span><i class="sw bore" />{l.bore}</span>
       <span>{l.enlarged}</span>
     </div>

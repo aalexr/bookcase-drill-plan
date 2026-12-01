@@ -29,9 +29,11 @@ export interface Settings {
   doors: DoorCount;
   /** Full height, or only over the lowest compartment */
   doorHeight: DoorHeight;
+  /** Plinth height: the bottom panel sits this far above the floor (0 = no plinth) */
+  P: number;
 }
 
-export type NumericSetting = 'W' | 'H' | 'D' | 'T' | 'F' | 'A';
+export type NumericSetting = 'W' | 'H' | 'D' | 'T' | 'F' | 'A' | 'P';
 
 export type HoleType = 'cam' | 'dowel' | 'pin' | 'screw' | 'hinge';
 
@@ -62,7 +64,7 @@ export interface PartRef {
 }
 
 /** What a hole is for. The UI turns this into words in the chosen language. */
-export type HolePurpose = 'camBolt' | 'dowel' | 'confirmat' | 'pin' | 'camHousing' | 'hingeCup' | 'hingePlate';
+export type HolePurpose = 'camBolt' | 'dowel' | 'confirmat' | 'pin' | 'camHousing' | 'hingeCup' | 'hingePlate' | 'plinthDowel';
 export type BorePurpose = 'camBoltBore' | 'dowel' | 'confirmatPilot';
 
 /** A hole drilled into a panel face. */
@@ -83,12 +85,18 @@ export interface Hole extends HoleSpec {
   hinge?: number;
   /** Mounting-plate hole that falls on an existing shelf-pin hole (drilled a little deeper) */
   sharedPin?: boolean;
+  /** A hole on the other face than the panel's main face (the plinth dowels under the bottom panel) */
+  face?: Face;
 }
 
-/** A hole drilled into a panel's end edge, centred in its thickness. */
+/**
+ * A hole drilled into an edge, centred in the board's thickness: into the left or right end
+ * (at distance `y` from the front edge), or into the top edge of the plinth rail (at `x` from the left end).
+ */
 export interface Bore extends HoleSpec {
-  end: End;
+  end: End | 'top';
   y: number;
+  x?: number;
   type: HoleType;
   purpose: BorePurpose;
 }
@@ -103,7 +111,7 @@ export interface PinGroup {
   cols: [number, number];
 }
 
-export type PanelKey = 'side' | 'top' | 'bottom' | 'fixed' | 'door';
+export type PanelKey = 'side' | 'top' | 'bottom' | 'fixed' | 'door' | 'plinth';
 
 /** The face that gets the face holes ('none' when a panel only has end-edge holes). */
 export type Face = 'inside' | 'underside' | 'topFace' | 'doorBack' | 'none';
@@ -114,8 +122,8 @@ export interface Panel {
   len: number;
   dep: number;
   face: Face;
-  /** Edge the across-measurements start from: the front edge, or a door's hinge edge */
-  refEdge: 'front' | 'hinge';
+  /** Edge the across-measurements start from: the front edge, a door's hinge edge, or the plinth rail's bottom edge */
+  refEdge: 'front' | 'hinge' | 'floor';
   holes: Hole[];
   bores: Bore[];
   pinGroups: PinGroup[];
@@ -139,7 +147,7 @@ export interface JointPositions {
   screws: number[];
 }
 
-export type CutPart = 'side' | 'top' | 'bottom' | 'fixed' | 'adjustable' | 'back' | 'door';
+export type CutPart = 'side' | 'top' | 'bottom' | 'fixed' | 'adjustable' | 'back' | 'door' | 'plinth';
 
 export interface CutRow {
   part: CutPart;
