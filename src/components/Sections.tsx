@@ -3,6 +3,7 @@ import { cutListTsv } from '../geometry/plan';
 import { fmt } from '../geometry/format';
 import type { Plan } from '../geometry/types';
 import { OverviewDrawing } from './OverviewDrawing';
+import { printPlan } from '../print';
 
 export function Overview({ plan }: { plan: Plan }) {
   const { s } = plan;
@@ -68,12 +69,13 @@ export function CutList({ plan }: { plan: Plan }) {
   };
 
   return (
-    <section class="sheet">
+    <section class="sheet" data-sheet="cut">
       <div class="sheet-head">
         <h2>Cut list</h2>
-        <div class="row-actions">
+        <div class="row-actions no-print">
           <span class="copy-status" aria-live="polite">{status}</span>
           <button type="button" onClick={onCopy}>Copy cut list</button>
+          <button type="button" onClick={() => printPlan('cut')}>Print sheet</button>
         </div>
       </div>
       <div class="table-wrap">

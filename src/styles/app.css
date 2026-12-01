@@ -135,3 +135,59 @@ svg .pin-note{fill:var(--pin)}
 @media (prefers-reduced-motion: reduce){ *{transition:none!important} }
 .overview .caption{text-align:center; margin-top:6px}
 .overview-side{display:grid; gap:16px; align-content:start}
+
+/* ---------- Print ---------- */
+.header-actions{display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; margin-top:6px}
+button.primary{background:var(--ink); color:var(--paper); border-color:var(--ink)}
+button.primary:hover{background:var(--accent); border-color:var(--accent)}
+.print-summary, .print-only{display:none}
+
+@media print{
+  @page{size:A4; margin:12mm}
+
+  /* Always print in the light palette, whatever the screen theme (specificity beats the dark blocks). */
+  :root:root:root{
+    --bg:#fff; --paper:#fff; --ink:#111a21; --muted:#4a5a61; --line:#b9c4c2; --grid:#d5dddb;
+    --accent:#c24c12; --dowel:#1a62a3; --pin:#2f7553; --screw:#6c3fa3;
+    --wood:#efe2c8; --wood-edge:#9a7d4f; --band:#111a21;
+    --warn-bg:#fff; --warn:#8f3a0c;
+    color-scheme:light;
+  }
+  *{-webkit-print-color-adjust:exact; print-color-adjust:exact}
+
+  body{padding:0; font-size:10pt; background:#fff}
+  .wrap{max-width:none; gap:4mm}
+  .no-print, .controls, button{display:none!important}
+  /* The summary line replaces the header on paper. */
+  header{display:none}
+  h2{font-size:15pt}
+  h3{font-size:14pt}
+
+  .layout{display:block}
+  .content{gap:6mm}
+  .print-summary{display:block; font-size:9.5pt; color:var(--muted); border-bottom:0.3mm solid var(--line); padding-bottom:2mm}
+  .print-summary strong{color:var(--ink); font-family:var(--f-display); font-size:17pt; font-weight:700; text-transform:uppercase; letter-spacing:.02em}
+  .print-only{display:block}
+  /* Each panel page has its own legend. */
+  .content > .legend{display:none}
+
+  .sheet{border:0; border-radius:0; padding:0; gap:3mm}
+  .panel-sheet{break-before:page}
+  .overview{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); gap:8mm}
+  .overview svg{max-height:105mm; width:auto; max-width:100%}
+  .warnings li{border:0.3mm solid var(--warn); border-left-width:1mm}
+
+  .drawing{overflow:visible; border-color:var(--line)}
+  .drawing svg{min-width:0; max-height:68mm}
+  .table-wrap{overflow:visible}
+  table{font-size:9pt}
+  th, td{padding:1.2mm 2mm}
+  thead{display:table-header-group}
+  tr, .drawing, .stats, .warnings li, .notes div{break-inside:avoid}
+  .notes{grid-template-columns:1fr 1fr}
+
+  /* Printing a single sheet: hide everything except the summary and that sheet. */
+  html[data-print="one"] header,
+  html[data-print="one"] .content > :not(.print-summary):not([data-print-target]){display:none!important}
+  html[data-print="one"] [data-print-target]{break-before:auto}
+}

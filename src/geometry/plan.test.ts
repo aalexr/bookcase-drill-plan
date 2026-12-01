@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { adjustableShelfPositions, computePlan, cutListTsv, holeSpecs, jointPositions } from './plan';
 import { DEFAULTS, clampSetting, sanitize } from './settings';
-import { dimTxt, fmt } from './format';
+import { dimTxt, fmt, settingsSummary } from './format';
 import type { Settings } from './types';
 
 const plan = (over: Partial<Settings> = {}) => computePlan({ ...DEFAULTS, ...over });
@@ -184,6 +184,24 @@ describe('settings', () => {
   it('sanitizes stored settings', () => {
     expect(sanitize({ W: 900, joint: 'nails', B: 99, pins: false })).toEqual({ ...DEFAULTS, W: 900, pins: false });
     expect(sanitize(null)).toEqual(DEFAULTS);
+  });
+});
+
+describe('print summary', () => {
+  it('describes the default bookcase', () => {
+    expect(settingsSummary(DEFAULTS)).toEqual([
+      '800 × 2020 × 280 mm outside',
+      '18 mm board',
+      '1 fixed shelf, 4 adjustable shelves',
+      'Cam locks + dowels, cams 34 mm from the panel end',
+      '3 mm hardboard back',
+    ]);
+  });
+  it('describes other joints and no back', () => {
+    const s = settingsSummary({ ...DEFAULTS, F: 0, A: 1, joint: 'screw', back: 'none' });
+    expect(s[2]).toBe('0 fixed shelves, 1 adjustable shelf');
+    expect(s[3]).toBe('Confirmat screws');
+    expect(s[4]).toBe('No back panel');
   });
 });
 

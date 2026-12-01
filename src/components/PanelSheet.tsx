@@ -2,6 +2,8 @@ import { STEP } from '../geometry/plan';
 import { dimTxt, fmt } from '../geometry/format';
 import type { HoleType, Panel, Plan } from '../geometry/types';
 import { PanelDrawing } from './PanelDrawing';
+import { Legend } from './Sections';
+import { printPlan } from '../print';
 
 const COLOR: Record<HoleType, string> = {
   cam: 'var(--accent)',
@@ -71,12 +73,16 @@ function HoleTable({ panel: p, plan }: { panel: Panel; plan: Plan }) {
 
 export function PanelSheet({ panel, plan }: { panel: Panel; plan: Plan }) {
   return (
-    <section class="sheet">
+    <section class="sheet panel-sheet" data-sheet={panel.key}>
       <div class="sheet-head">
         <h3>{panel.name}<span class="qty">×{panel.qty}</span></h3>
-        <span class="meta">{fmt(panel.len)} × {fmt(panel.dep)} × {fmt(plan.s.T)}</span>
+        <div class="row-actions">
+          <span class="meta">{fmt(panel.len)} × {fmt(panel.dep)} × {fmt(plan.s.T)}</span>
+          <button type="button" class="no-print" onClick={() => printPlan(panel.key)}>Print sheet</button>
+        </div>
       </div>
       <p class="muted">{panelNote(panel, plan)}</p>
+      <div class="print-only"><Legend plan={plan} /></div>
       <div class="drawing"><PanelDrawing panel={panel} /></div>
       <HoleTable panel={panel} plan={plan} />
     </section>

@@ -7,6 +7,7 @@ thickness, number of shelves and joint type. You get:
 - a cut list (copyable into a spreadsheet)
 - a drilling drawing and hole table for every panel (32 mm system)
 - a hardware list
+- print-ready output: the whole plan (one A4 page per panel) or a single sheet
 
 Built with [Vite](https://vite.dev), [Preact](https://preactjs.com) and TypeScript. The result
 is a static site with no backend and no tracking. Settings are remembered in the visitor's
