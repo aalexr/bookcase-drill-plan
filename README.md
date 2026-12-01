@@ -1,0 +1,94 @@
+# Bookcase Drill Plan
+
+A small web tool for planning flat-pack style bookcases. Enter the outside size, board
+thickness, number of shelves and joint type. You get:
+
+- a front view with clear heights and warnings
+- a cut list (copyable into a spreadsheet)
+- a drilling drawing and hole table for every panel (32 mm system)
+- a hardware list
+
+Built with [Vite](https://vite.dev), [Preact](https://preactjs.com) and TypeScript. The result
+is a static site with no backend and no tracking. Settings are remembered in the visitor's
+browser (`localStorage`).
+
+## Development
+
+Needs Node.js 22 or newer.
+
+```bash
+npm install
+npm run dev          # dev server with instant reload at http://localhost:5173
+npm test             # run the calculation tests once
+npm run test:watch   # re-run tests on every change
+npm run build        # type-check and build into dist/
+npm run preview      # serve dist/ locally to check the build
+```
+
+`.npmrc` sets `legacy-peer-deps=true` to work around an npm 10 crash when resolving
+Vitest 5's optional peer dependencies.
+
+## Project layout
+
+```
+src/
+  geometry/          All calculations. Pure TypeScript, no UI code.
+    plan.ts          Panels, hole positions, cut list, hardware, warnings
+    plan.test.ts     Tests for the above
+    settings.ts      Defaults, input limits, loading saved settings
+    format.ts        Number formatting
+    types.ts         Shared types
+  components/        Preact components
+    SettingsForm.tsx The settings on the left
+    OverviewDrawing.tsx  Front view SVG
+    PanelDrawing.tsx     Drilling drawing SVG for one panel
+    PanelSheet.tsx       Drawing + hole table for one panel
+    Sections.tsx         Overview, cut list, legend, hardware, tips
+  useSettings.ts     Settings state and localStorage
+  App.tsx            Page layout
+  main.tsx           Entry point
+  styles/            app.css (layout, light/dark theme) and fonts.css
+  assets/fonts/      Self-hosted web fonts
+public/favicon.svg
+```
+
+Keep calculations in `src/geometry/` and add a test for every rule you change there: a wrong
+number in a drilling plan ruins a panel.
+
+### Where the numbers come from
+
+Constants at the top of `src/geometry/plan.ts`:
+
+- `EDGE = 37` – distance of joint and shelf-pin holes from the front and back edges
+- `STEP = 32` – shelf-pin spacing (32 mm system)
+- `PIN_MARGIN = 64` – keeps pin holes away from fixed panels
+- `holeSpecs()` – hole diameters and depths for cam locks, dowels, Confirmat screws and pins
+
+Cam-lock dimensions vary by manufacturer. Check them against your fitting's datasheet and
+drill a test joint in an offcut before drilling real panels.
+
+## Deployment
+
+### Your own server (Docker or Podman)
+
+The Dockerfile runs the tests, builds the site with Node, and serves `dist/` with nginx.
+The server needs no Node.js. Replace `user@your-server` with your own login.
+
+```bash
+rsync -av --exclude node_modules --exclude dist --exclude .git \
+  ~/bookcase-drill-plan/ user@your-server:bookcase-drill-plan/
+```
+
+```bash
+ssh user@your-server 'cd ~/bookcase-drill-plan && podman build -t bookcase-drill-plan . && podman rm -f bookcase && podman run -d --name bookcase -p 8080:80 --restart unless-stopped bookcase-drill-plan'
+```
+
+Without containers, run `npm run build` and copy `dist/` to any web server's document root.
+Asset paths are relative, so it also works from a sub-folder.
+
+## Fonts and privacy
+
+The fonts (Barlow Condensed, IBM Plex Sans, IBM Plex Mono) are self-hosted in
+`src/assets/fonts/`. The page makes no requests to Google or any other third party. Only the
+`latin` and `latin-ext` subsets are included. All three fonts are under the SIL Open Font
+License; see `src/assets/fonts/LICENSE.md` (also published as `font-licenses.md` next to the site).
