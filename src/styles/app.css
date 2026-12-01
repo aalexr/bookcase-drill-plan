@@ -178,7 +178,7 @@ button.primary:hover{background:var(--accent); border-color:var(--accent)}
   .warnings li{border:0.3mm solid var(--warn); border-left-width:1mm}
 
   .drawing{overflow:visible; border-color:var(--line)}
-  .drawing svg{min-width:0; max-height:68mm}
+  .drawing svg{min-width:0; max-height:60mm}
   .table-wrap{overflow:visible}
   table{font-size:9pt}
   th, td{padding:1.2mm 2mm}
@@ -191,3 +191,14 @@ button.primary:hover{background:var(--accent); border-color:var(--accent)}
   html[data-print="one"] .content > :not(.print-summary):not([data-print-target]){display:none!important}
   html[data-print="one"] [data-print-target]{break-before:auto}
 }
+
+/* ---------- Language switch ---------- */
+.header-top{display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap}
+.lang-switch{display:inline-flex; border:1px solid var(--line); border-radius:4px; overflow:hidden}
+.lang-switch button{border:0; border-radius:0; padding:4px 10px; font-family:var(--f-mono); font-size:12.5px; letter-spacing:.06em; background:var(--paper); color:var(--muted)}
+.lang-switch button + button{border-left:1px solid var(--line)}
+.lang-switch button[aria-pressed="true"]{background:var(--ink); color:var(--paper)}
+
+/* Uppercasing turns "Maße" into "MASSE" (= masses), so German labels that may contain ß keep their case. */
+html[lang="de"] .eyebrow,
+html[lang="de"] .group-title{text-transform:none; letter-spacing:.03em}

@@ -8,6 +8,7 @@ thickness, number of shelves and joint type. You get:
 - a drilling drawing and hole table for every panel (32 mm system)
 - a hardware list
 - print-ready output: the whole plan (one A4 page per panel) or a single sheet
+- English and German (Deutsch), with the terms used in German DIY stores
 
 Built with [Vite](https://vite.dev), [Preact](https://preactjs.com) and TypeScript. The result
 is a static site with no backend and no tracking. Settings are remembered in the visitor's
@@ -45,6 +46,11 @@ src/
     PanelDrawing.tsx     Drilling drawing SVG for one panel
     PanelSheet.tsx       Drawing + hole table for one panel
     Sections.tsx         Overview, cut list, legend, hardware, tips
+  i18n/              Translations
+    en.ts            English texts (defines the shape every language must have)
+    de.ts            German texts
+    text.ts          Turns plan data into text for one language
+    context.tsx      Language state, detection and the useI18n() hook
   useSettings.ts     Settings state and localStorage
   App.tsx            Page layout
   main.tsx           Entry point
@@ -55,6 +61,21 @@ public/favicon.svg
 
 Keep calculations in `src/geometry/` and add a test for every rule you change there: a wrong
 number in a drilling plan ruins a panel.
+
+### Translations
+
+The calculations return codes (`purpose: 'camBolt'`, `{ code: 'sag', span: 964 }`), never
+text. Components turn them into words with `useI18n()`, which gives:
+
+- `m`: the message catalogue for the current language (`m.cut.title`, `m.warnings.sag(span, t)`)
+- `n(value)`: a millimetre number formatted for the language (`13.5` or `13,5`)
+
+To add a text, add it to `src/i18n/en.ts` first, then to `de.ts`. TypeScript refuses to build
+while a language is missing a key, and a test fails if a German text is left identical to
+the English one.
+
+The language is picked from the saved choice, then the browser's language, else English.
+The EN/DE switch is in the page header.
 
 ### Where the numbers come from
 

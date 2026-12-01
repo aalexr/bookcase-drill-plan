@@ -1,0 +1,92 @@
+/**
+ * Turn plan data (codes and numbers) into text for one language.
+ * Pure functions: no DOM, no Preact, so they are easy to test.
+ */
+import { fmt, type Lang } from '../geometry/format';
+import type { Bore, CutRow, Hole, HoleSpec, Panel, Settings, Warning } from '../geometry/types';
+import { de } from './de';
+import { en, type Messages } from './en';
+
+export type { Lang };
+export const LANGS: Lang[] = ['en', 'de'];
+export const MESSAGES: Record<Lang, Messages> = { en, de };
+
+/** Everything a component needs to write text in one language. */
+export interface Text {
+  lang: Lang;
+  m: Messages;
+  /** Format a millimetre value: 13.5 or 13,5 */
+  n: (v: number) => string;
+}
+
+export function textFor(lang: Lang): Text {
+  return { lang, m: MESSAGES[lang], n: v => fmt(v, lang) };
+}
+
+/** "Ø8 × 12", "Ø15 × 13,5" or "Ø7 × durch". */
+export function holeSize({ m, n }: Text, h: HoleSpec): string {
+  return `Ø${n(h.dia)} × ${h.depth === 'through' ? m.panel.through : n(h.depth)}`;
+}
+
+export function holeLabel({ m }: Text, h: Hole): string {
+  const what = m.panel.holes[h.purpose];
+  if (h.part) {
+    const part = h.part.kind === 'fixed' ? m.panel.part.fixed(h.part.k) : m.panel.part[h.part.kind];
+    return `${what} · ${part}`;
+  }
+  if (h.end) return `${what} · ${m.panel.end[h.end]}`;
+  return what;
+}
+
+export function boreLabel({ m }: Text, b: Bore): string {
+  return m.panel.bores[b.purpose];
+}
+
+export function panelName({ m }: Text, p: Panel): string {
+  return m.panel.names[p.key];
+}
+
+export function panelNote({ m }: Text, p: Panel, s: Settings): string {
+  if (p.key === 'side') return m.panel.noteSide + (s.joint === 'screw' ? m.panel.noteSideScrew : '');
+  const qty = p.qty > 1 ? m.panel.noteSameQty(p.qty) : '';
+  if (p.face === 'underside' || p.face === 'topFace') return m.panel.noteCam(p.face) + qty;
+  return m.panel.noteEndsOnly + qty;
+}
+
+export function warningText({ m, n }: Text, w: Warning): string {
+  switch (w.code) {
+    case 'sag': return m.warnings.sag(n(w.span), n(w.T));
+    case 'shortCompartment': return m.warnings.shortCompartment(n(w.height));
+    default: return m.warnings[w.code];
+  }
+}
+
+/** The settings in words, for printouts (the settings form is not printed). */
+export function settingsSummary({ m, n }: Text, s: Settings): string[] {
+  return [
+    m.print.outside(n(s.W), n(s.H), n(s.D)),
+    m.print.board(n(s.T)),
+    m.print.shelves(s.F, s.A),
+    m.print.joint[s.joint](n(s.B)),
+    s.back === 'nailed' ? m.print.backNailed : m.print.backNone,
+  ];
+}
+
+/** Tab-separated cut list for pasting into a spreadsheet (decimal comma in German). */
+export function cutListTsv({ m, n }: Text, cut: CutRow[]): string {
+  const c = m.cut.cols;
+  return [
+    [c.part, c.qty, c.length, c.width, c.thickness, c.band].join('\t'),
+    ...cut.map(r => [m.cut.parts[r.part], r.qty, n(r.a), n(r.b), n(r.t), r.band ? m.cut.bandFront : m.cut.bandNone].join('\t')),
+  ].join('\n');
+}
+
+/** Pick the language: saved choice first, then the browser's languages, else English. */
+export function detectLang(saved: string | null, browserLangs: readonly string[]): Lang {
+  if (saved === 'en' || saved === 'de') return saved;
+  for (const l of browserLangs) {
+    const code = l.toLowerCase().slice(0, 2);
+    if (code === 'de' || code === 'en') return code;
+  }
+  return 'en';
+}

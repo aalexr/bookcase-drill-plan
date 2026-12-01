@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { adjustableShelfPositions, computePlan, cutListTsv, holeSpecs, jointPositions } from './plan';
+import { adjustableShelfPositions, computePlan, holeSpecs, jointPositions } from './plan';
 import { DEFAULTS, clampSetting, sanitize } from './settings';
-import { dimTxt, fmt, settingsSummary } from './format';
+import { fmt } from './format';
 import type { Settings } from './types';
 
 const plan = (over: Partial<Settings> = {}) => computePlan({ ...DEFAULTS, ...over });
@@ -24,7 +24,7 @@ describe('default bookcase (800 × 2020 × 280, 18 mm, cam locks)', () => {
     const side = panel(p, 'side');
     const bottomBolts = side.holes.filter(h => h.type === 'cam' && h.x === 9);
     expect(bottomBolts.map(h => h.y)).toEqual([37, 243]);
-    expect(bottomBolts[0]).toMatchObject({ dia: 5, depth: 11 });
+    expect(bottomBolts[0]).toMatchObject({ dia: 5, depth: 11, purpose: 'camBolt', part: { kind: 'bottom' } });
     const dowels = side.holes.filter(h => h.type === 'dowel' && h.x === 1010);
     expect(dowels.map(h => h.y)).toEqual([69, 211]);
     expect(dowels[0]).toMatchObject({ dia: 8, depth: 12 });
@@ -52,10 +52,10 @@ describe('default bookcase (800 × 2020 × 280, 18 mm, cam locks)', () => {
 
   it('drills cam housings 34 mm from each end of horizontal panels', () => {
     const top = panel(p, 'top');
-    expect(top.face).toBe('Underside');
-    expect(panel(p, 'bottom').face).toBe('Top face');
+    expect(top.face).toBe('underside');
+    expect(panel(p, 'bottom').face).toBe('topFace');
     expect(top.holes.map(h => [h.x, h.y])).toEqual([[34, 37], [34, 243], [730, 37], [730, 243]]);
-    expect(top.holes[0]).toMatchObject({ dia: 15, depth: 13.5 });
+    expect(top.holes[0]).toMatchObject({ dia: 15, depth: 13.5, purpose: 'camHousing', end: 'left' });
     const leftBores = top.bores.filter(b => b.end === 'left');
     expect(leftBores.map(b => [b.type, b.y, b.dia, b.depth])).toEqual([
       ['cam', 37, 8, 34], ['cam', 243, 8, 34], ['dowel', 69, 8, 20], ['dowel', 211, 8, 20],
@@ -70,29 +70,23 @@ describe('default bookcase (800 × 2020 × 280, 18 mm, cam locks)', () => {
 
   it('builds the cut list', () => {
     expect(p.cut).toEqual([
-      { part: 'Side', qty: 2, a: 2020, b: 280, t: 18, band: 'Front edge' },
-      { part: 'Top', qty: 1, a: 764, b: 280, t: 18, band: 'Front edge' },
-      { part: 'Bottom', qty: 1, a: 764, b: 280, t: 18, band: 'Front edge' },
-      { part: 'Fixed shelf', qty: 1, a: 764, b: 280, t: 18, band: 'Front edge' },
-      { part: 'Adjustable shelf', qty: 4, a: 762, b: 270, t: 18, band: 'Front edge' },
-      { part: 'Back panel (hardboard)', qty: 1, a: 2018, b: 798, t: 3, band: '—' },
+      { part: 'side', qty: 2, a: 2020, b: 280, t: 18, band: true },
+      { part: 'top', qty: 1, a: 764, b: 280, t: 18, band: true },
+      { part: 'bottom', qty: 1, a: 764, b: 280, t: 18, band: true },
+      { part: 'fixed', qty: 1, a: 764, b: 280, t: 18, band: true },
+      { part: 'adjustable', qty: 4, a: 762, b: 270, t: 18, band: true },
+      { part: 'back', qty: 1, a: 2018, b: 798, t: 3, band: false },
     ]);
-    expect(cutListTsv(p.cut).split('\n')[1]).toBe('Side\t2\t2020\t280\t18\tFront edge');
   });
 
   it('lists hardware', () => {
     expect(Object.fromEntries(p.hw)).toEqual({
-      'Cam lock housings, Ø15 (e.g. Minifix 15)': 12,
-      'Screw-in cam bolts for Ø5 holes': 12,
-      'Wooden dowels Ø8 × 30': 12,
-      'Shelf pins Ø5': 16,
-      'Panel nails ~20 mm (about every 100 mm)': 80,
-      'Wall anchor kit (tip-over restraint)': 1,
+      camHousing: 12, camBolt: 12, dowel: 12, shelfPin: 16, nails: 80, wallAnchor: 1,
     });
   });
 
   it('only warns about tipping over', () => {
-    expect(p.warn).toEqual(['A bookcase this tall can tip over. Anchor it to the wall.']);
+    expect(p.warn).toEqual([{ code: 'tipOver' }]);
   });
 });
 
@@ -114,7 +108,7 @@ describe('joint layouts', () => {
     const side = panel(p, 'side');
     expect(side.holes.filter(h => h.type === 'screw')[0]).toMatchObject({ dia: 7, depth: 'through' });
     expect(panel(p, 'top').holes).toEqual([]);
-    expect(panel(p, 'top').face).toBe('—');
+    expect(panel(p, 'top').face).toBe('none');
     expect(panel(p, 'top').bores[0]).toMatchObject({ type: 'screw', dia: 5, depth: 34 });
   });
 
@@ -133,7 +127,7 @@ describe('joint layouts', () => {
 describe('shelves', () => {
   it('splits the inside height evenly between fixed shelves', () => {
     const p = plan({ F: 2 });
-    expect(p.hz.map(h => h.name)).toEqual(['Bottom', 'Fixed shelf 1', 'Fixed shelf 2', 'Top']);
+    expect(p.hz.map(h => [h.kind, h.k])).toEqual([['bottom', undefined], ['fixed', 1], ['fixed', 2], ['top', undefined]]);
     const heights = p.comps.map(c => c.hi - c.lo);
     heights.forEach(h => expect(h).toBeCloseTo(p.c, 6));
   });
@@ -156,22 +150,23 @@ describe('shelves', () => {
 });
 
 describe('warnings', () => {
+  const codes = (p: ReturnType<typeof plan>) => p.warn.map(w => w.code);
   it('warns about sagging wide shelves', () => {
-    expect(plan({ W: 1000 }).warn[0]).toMatch(/span 964 mm/);
+    expect(plan({ W: 1000 }).warn[0]).toEqual({ code: 'sag', span: 964, T: 18 });
   });
   it('warns about short compartments', () => {
-    expect(plan({ H: 900, F: 4 }).warn.some(w => w.includes('only'))).toBe(true);
+    expect(codes(plan({ H: 900, F: 4 }))).toContain('shortCompartment');
   });
   it('warns that cam locks need thick board', () => {
-    expect(plan({ T: 12 }).warn.some(w => w.includes('at least 15 mm'))).toBe(true);
+    expect(codes(plan({ T: 12 }))).toContain('camThinBoard');
   });
   it('warns when there is no room for dowels', () => {
-    expect(plan({ D: 150 }).warn.some(w => w.includes('too shallow'))).toBe(true);
+    expect(codes(plan({ D: 150 }))).toContain('noDowelRoom');
   });
   it('does not ask for a wall anchor on low cases', () => {
     const p = plan({ H: 900 });
-    expect(p.warn.some(w => w.includes('tip over'))).toBe(false);
-    expect(p.hw.some(([n]) => n.includes('Wall anchor'))).toBe(false);
+    expect(codes(p)).not.toContain('tipOver');
+    expect(p.hw.some(([item]) => item === 'wallAnchor')).toBe(false);
   });
 });
 
@@ -187,29 +182,12 @@ describe('settings', () => {
   });
 });
 
-describe('print summary', () => {
-  it('describes the default bookcase', () => {
-    expect(settingsSummary(DEFAULTS)).toEqual([
-      '800 × 2020 × 280 mm outside',
-      '18 mm board',
-      '1 fixed shelf, 4 adjustable shelves',
-      'Cam locks + dowels, cams 34 mm from the panel end',
-      '3 mm hardboard back',
-    ]);
-  });
-  it('describes other joints and no back', () => {
-    const s = settingsSummary({ ...DEFAULTS, F: 0, A: 1, joint: 'screw', back: 'none' });
-    expect(s[2]).toBe('0 fixed shelves, 1 adjustable shelf');
-    expect(s[3]).toBe('Confirmat screws');
-    expect(s[4]).toBe('No back panel');
-  });
-});
-
 describe('formatting', () => {
   it('formats millimetres', () => {
     expect(fmt(1010)).toBe('1010');
     expect(fmt(13.5)).toBe('13.5');
     expect(fmt(2.96)).toBe('3');
-    expect(dimTxt({ dia: 7, depth: 'through' })).toBe('Ø7 × through');
+    expect(fmt(13.5, 'de')).toBe('13,5');
+    expect(fmt(1010, 'de')).toBe('1010');
   });
 });

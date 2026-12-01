@@ -45,6 +45,20 @@ export interface HoleSpecs {
   pin: HoleSpec;
 }
 
+export type End = 'left' | 'right';
+export type HorizontalKind = 'bottom' | 'fixed' | 'top';
+
+/** Which horizontal panel a side-panel hole belongs to. */
+export interface PartRef {
+  kind: HorizontalKind;
+  /** Fixed shelf number (1-based) */
+  k?: number;
+}
+
+/** What a hole is for. The UI turns this into words in the chosen language. */
+export type HolePurpose = 'camBolt' | 'dowel' | 'confirmat' | 'pin' | 'camHousing';
+export type BorePurpose = 'camBoltBore' | 'dowel' | 'confirmatPilot';
+
 /** A hole drilled into a panel face. */
 export interface Hole extends HoleSpec {
   /** Distance along the panel length (from the bottom end for sides, from the left end for horizontals) */
@@ -52,17 +66,21 @@ export interface Hole extends HoleSpec {
   /** Distance from the front edge */
   y: number;
   type: HoleType;
-  role?: string;
+  purpose: HolePurpose;
+  /** Side panels: the horizontal panel this joint hole connects to */
+  part?: PartRef;
+  /** Horizontal panels: which end a cam housing is at */
+  end?: End;
   /** Part of a shelf-pin group (listed as one row in the hole table) */
   grouped?: boolean;
 }
 
 /** A hole drilled into a panel's end edge, centred in its thickness. */
 export interface Bore extends HoleSpec {
-  end: 'left' | 'right';
+  end: End;
   y: number;
   type: HoleType;
-  role: string;
+  purpose: BorePurpose;
 }
 
 export interface PinGroup {
@@ -77,28 +95,23 @@ export interface PinGroup {
 
 export type PanelKey = 'side' | 'top' | 'bottom' | 'fixed';
 
+/** The face that gets the face holes ('none' when a panel only has end-edge holes). */
+export type Face = 'inside' | 'underside' | 'topFace' | 'none';
+
 export interface Panel {
   key: PanelKey;
-  name: string;
   qty: number;
   len: number;
   dep: number;
-  /** Column heading for the along-the-length measurement */
-  along: string;
-  ends: [string, string];
-  face: string;
+  face: Face;
   holes: Hole[];
   bores: Bore[];
   pinGroups: PinGroup[];
 }
 
-export interface HorizontalPanel {
-  kind: 'bottom' | 'fixed' | 'top';
-  /** Fixed shelf number (1-based) */
-  k?: number;
+export interface HorizontalPanel extends PartRef {
   /** Height of the panel's centre line above the bottom of the sides */
   yc: number;
-  name: string;
 }
 
 export interface Compartment {
@@ -114,8 +127,10 @@ export interface JointPositions {
   screws: number[];
 }
 
+export type CutPart = 'side' | 'top' | 'bottom' | 'fixed' | 'adjustable' | 'back';
+
 export interface CutRow {
-  part: string;
+  part: CutPart;
   qty: number;
   /** Length */
   a: number;
@@ -123,10 +138,21 @@ export interface CutRow {
   b: number;
   /** Thickness */
   t: number;
-  band: string;
+  /** Edge banding on the front edge */
+  band: boolean;
 }
 
-export type HardwareRow = [name: string, qty: number];
+export type HardwareItem = 'camHousing' | 'camBolt' | 'dowel' | 'confirmat' | 'shelfPin' | 'nails' | 'wallAnchor';
+export type HardwareRow = [item: HardwareItem, qty: number];
+
+export type Warning =
+  | { code: 'sag'; span: number; T: number }
+  | { code: 'shortCompartment'; height: number }
+  | { code: 'camThinBoard' }
+  | { code: 'noDowelRoom' }
+  | { code: 'pinsSomeCompartments' }
+  | { code: 'pinsNoShelves' }
+  | { code: 'tipOver' };
 
 export interface Plan {
   s: Settings;
@@ -146,7 +172,7 @@ export interface Plan {
   /** Edge banding length in m */
   bandLen: number;
   holeCount: number;
-  warn: string[];
+  warn: Warning[];
   adjL: number;
   adjD: number;
 }

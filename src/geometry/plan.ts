@@ -1,7 +1,6 @@
-import { fmt } from './format';
 import type {
-  Bore, CamDistance, Compartment, CutRow, HardwareRow, HoleSpecs, HorizontalPanel,
-  Joint, JointPositions, Panel, PanelKey, PinGroup, Plan, Settings,
+  Bore, CamDistance, Compartment, CutRow, Face, HardwareRow, HoleSpecs, HorizontalPanel,
+  Joint, JointPositions, Panel, PanelKey, PinGroup, Plan, Settings, Warning,
 } from './types';
 
 /** Distance of joint holes and shelf-pin columns from the front and back edges. */
@@ -55,15 +54,9 @@ export function holeSpecs(T: number, B: CamDistance): HoleSpecs {
 export function horizontalPanels(s: Settings): { hz: HorizontalPanel[]; comps: Compartment[]; c: number } {
   const Hi = s.H - 2 * s.T;
   const c = (Hi - s.F * s.T) / (s.F + 1);
-  const hz: HorizontalPanel[] = [{ kind: 'bottom', yc: s.T / 2, name: 'Bottom' }];
-  for (let k = 1; k <= s.F; k++) {
-    hz.push({
-      kind: 'fixed', k,
-      yc: s.T + k * c + (k - 1) * s.T + s.T / 2,
-      name: 'Fixed shelf' + (s.F > 1 ? ' ' + k : ''),
-    });
-  }
-  hz.push({ kind: 'top', yc: s.H - s.T / 2, name: 'Top' });
+  const hz: HorizontalPanel[] = [{ kind: 'bottom', yc: s.T / 2 }];
+  for (let k = 1; k <= s.F; k++) hz.push({ kind: 'fixed', k, yc: s.T + k * c + (k - 1) * s.T + s.T / 2 });
+  hz.push({ kind: 'top', yc: s.H - s.T / 2 });
   const comps: Compartment[] = [];
   for (let i = 0; i < hz.length - 1; i++) comps.push({ lo: hz[i].yc + s.T / 2, hi: hz[i + 1].yc - s.T / 2 });
   return { hz, comps, c };
@@ -84,21 +77,19 @@ export function pinGroups(comps: Compartment[], D: number): PinGroup[] {
 }
 
 function sidePanel(s: Settings, sp: HoleSpecs, hz: HorizontalPanel[], comps: Compartment[], jp: JointPositions): Panel {
-  const side: Panel = {
-    key: 'side', name: 'Side panel', qty: 2, len: s.H, dep: s.D,
-    along: 'From bottom end', ends: ['◂ BOTTOM END', 'TOP END ▸'], face: 'Inside face',
-    holes: [], bores: [], pinGroups: [],
-  };
+  const side: Panel = { key: 'side', qty: 2, len: s.H, dep: s.D, face: 'inside', holes: [], bores: [], pinGroups: [] };
   for (const h of hz) {
-    jp.cams.forEach(y => side.holes.push({ x: h.yc, y, ...sp.bolt, type: 'cam', role: 'Cam bolt · ' + h.name }));
-    jp.dowels.forEach(y => side.holes.push({ x: h.yc, y, ...sp.dowelFace, type: 'dowel', role: 'Dowel · ' + h.name }));
-    jp.screws.forEach(y => side.holes.push({ x: h.yc, y, ...sp.screwSide, type: 'screw', role: 'Confirmat · ' + h.name }));
+    // Number fixed shelves only when there is more than one.
+    const part = { kind: h.kind, k: s.F > 1 ? h.k : undefined };
+    jp.cams.forEach(y => side.holes.push({ x: h.yc, y, ...sp.bolt, type: 'cam', purpose: 'camBolt', part }));
+    jp.dowels.forEach(y => side.holes.push({ x: h.yc, y, ...sp.dowelFace, type: 'dowel', purpose: 'dowel', part }));
+    jp.screws.forEach(y => side.holes.push({ x: h.yc, y, ...sp.screwSide, type: 'screw', purpose: 'confirmat', part }));
   }
   if (s.pins) {
     side.pinGroups = pinGroups(comps, s.D);
     for (const g of side.pinGroups) {
       for (let r = 0; r < g.rows; r++) {
-        for (const y of g.cols) side.holes.push({ x: g.start + r * STEP, y, ...sp.pin, type: 'pin', grouped: true });
+        for (const y of g.cols) side.holes.push({ x: g.start + r * STEP, y, ...sp.pin, type: 'pin', purpose: 'pin', grouped: true });
       }
     }
   }
@@ -106,25 +97,24 @@ function sidePanel(s: Settings, sp: HoleSpecs, hz: HorizontalPanel[], comps: Com
 }
 
 function horizontal(
-  key: Exclude<PanelKey, 'side'>, name: string, qty: number, camFace: string,
+  key: Exclude<PanelKey, 'side'>, qty: number, camFace: Face,
   s: Settings, sp: HoleSpecs, L: number, jp: JointPositions,
 ): Panel {
   const p: Panel = {
-    key, name, qty, len: L, dep: s.D,
-    along: 'From left end', ends: ['◂ LEFT END', 'RIGHT END ▸'],
-    face: s.joint === 'cam' ? camFace : '—',
+    key, qty, len: L, dep: s.D,
+    face: s.joint === 'cam' ? camFace : 'none',
     holes: [], bores: [], pinGroups: [],
   };
   for (const end of ['left', 'right'] as const) {
     const xb = end === 'left' ? s.B : L - s.B;
-    const bore = (y: number, spec: { dia: number; depth: number | 'through' }, type: Bore['type'], role: string) =>
-      p.bores.push({ end, y, ...spec, type, role });
+    const bore = (y: number, spec: { dia: number; depth: number | 'through' }, type: Bore['type'], purpose: Bore['purpose']) =>
+      p.bores.push({ end, y, ...spec, type, purpose });
     jp.cams.forEach(y => {
-      p.holes.push({ x: xb, y, ...sp.cam, type: 'cam', role: 'Cam housing · ' + end });
-      bore(y, sp.camEdge, 'cam', 'Cam bolt bore');
+      p.holes.push({ x: xb, y, ...sp.cam, type: 'cam', purpose: 'camHousing', end });
+      bore(y, sp.camEdge, 'cam', 'camBoltBore');
     });
-    jp.dowels.forEach(y => bore(y, sp.dowelEnd, 'dowel', 'Dowel'));
-    jp.screws.forEach(y => bore(y, sp.screwEnd, 'screw', 'Confirmat pilot'));
+    jp.dowels.forEach(y => bore(y, sp.dowelEnd, 'dowel', 'dowel'));
+    jp.screws.forEach(y => bore(y, sp.screwEnd, 'screw', 'confirmatPilot'));
   }
   return p;
 }
@@ -139,48 +129,48 @@ export function computePlan(s: Settings): Plan {
   const side = sidePanel(s, sp, hz, comps, jp);
   const panels: Panel[] = [
     side,
-    horizontal('top', 'Top', 1, 'Underside', s, sp, L, jp),
-    horizontal('bottom', 'Bottom', 1, 'Top face', s, sp, L, jp),
+    horizontal('top', 1, 'underside', s, sp, L, jp),
+    horizontal('bottom', 1, 'topFace', s, sp, L, jp),
   ];
-  if (s.F > 0) panels.push(horizontal('fixed', 'Fixed shelf', s.F, 'Underside', s, sp, L, jp));
+  if (s.F > 0) panels.push(horizontal('fixed', s.F, 'underside', s, sp, L, jp));
 
   // Adjustable shelves: 1 mm play each side, set back 10 mm from the front.
   const adjL = L - 2;
   const adjD = s.D - 10;
   const cut: CutRow[] = [
-    { part: 'Side', qty: 2, a: s.H, b: s.D, t: s.T, band: 'Front edge' },
-    { part: 'Top', qty: 1, a: L, b: s.D, t: s.T, band: 'Front edge' },
-    { part: 'Bottom', qty: 1, a: L, b: s.D, t: s.T, band: 'Front edge' },
+    { part: 'side', qty: 2, a: s.H, b: s.D, t: s.T, band: true },
+    { part: 'top', qty: 1, a: L, b: s.D, t: s.T, band: true },
+    { part: 'bottom', qty: 1, a: L, b: s.D, t: s.T, band: true },
   ];
-  if (s.F) cut.push({ part: 'Fixed shelf', qty: s.F, a: L, b: s.D, t: s.T, band: 'Front edge' });
-  if (s.A) cut.push({ part: 'Adjustable shelf', qty: s.A, a: adjL, b: adjD, t: s.T, band: 'Front edge' });
-  if (s.back === 'nailed') cut.push({ part: 'Back panel (hardboard)', qty: 1, a: s.H - 2, b: s.W - 2, t: 3, band: '—' });
+  if (s.F) cut.push({ part: 'fixed', qty: s.F, a: L, b: s.D, t: s.T, band: true });
+  if (s.A) cut.push({ part: 'adjustable', qty: s.A, a: adjL, b: adjD, t: s.T, band: true });
+  if (s.back === 'nailed') cut.push({ part: 'back', qty: 1, a: s.H - 2, b: s.W - 2, t: 3, band: false });
 
   const boardArea = cut.filter(r => r.t === s.T).reduce((sum, r) => sum + r.qty * r.a * r.b, 0) / 1e6;
-  const bandLen = cut.filter(r => r.band !== '—').reduce((sum, r) => sum + r.qty * r.a, 0) / 1000;
+  const bandLen = cut.filter(r => r.band).reduce((sum, r) => sum + r.qty * r.a, 0) / 1000;
 
   const ends = (s.F + 2) * 2;
   const hw: HardwareRow[] = [];
   if (jp.cams.length) {
-    hw.push(['Cam lock housings, Ø15 (e.g. Minifix 15)', jp.cams.length * ends]);
-    hw.push(['Screw-in cam bolts for Ø5 holes', jp.cams.length * ends]);
+    hw.push(['camHousing', jp.cams.length * ends]);
+    hw.push(['camBolt', jp.cams.length * ends]);
   }
-  if (jp.dowels.length) hw.push(['Wooden dowels Ø8 × 30', jp.dowels.length * ends]);
-  if (jp.screws.length) hw.push(['Confirmat screws 7 × 50', jp.screws.length * ends]);
-  if (s.A) hw.push(['Shelf pins Ø5', s.A * 4]);
-  if (s.back === 'nailed') hw.push(['Panel nails ~20 mm (about every 100 mm)', Math.ceil((2 * (s.W + s.H) + (s.F + 2) * L) / 100)]);
-  if (s.H > 1000) hw.push(['Wall anchor kit (tip-over restraint)', 1]);
+  if (jp.dowels.length) hw.push(['dowel', jp.dowels.length * ends]);
+  if (jp.screws.length) hw.push(['confirmat', jp.screws.length * ends]);
+  if (s.A) hw.push(['shelfPin', s.A * 4]);
+  if (s.back === 'nailed') hw.push(['nails', Math.ceil((2 * (s.W + s.H) + (s.F + 2) * L) / 100)]);
+  if (s.H > 1000) hw.push(['wallAnchor', 1]);
 
   const holeCount = panels.reduce((sum, p) => sum + p.qty * (p.holes.length + p.bores.length), 0);
 
-  const warn: string[] = [];
-  if (L > 800) warn.push(`Shelves span ${fmt(L)} mm between the sides. ${s.T} mm particleboard bends under books past about 800 mm. Narrow the case, use thicker board, or stiffen the shelves with a strip under the front edge.`);
-  if (c < 180) warn.push(`Each compartment is only ${fmt(c)} mm tall inside. Use fewer fixed shelves or a taller case.`);
-  if (s.joint === 'cam' && s.T < 15) warn.push('Ø15 cam locks need boards at least 15 mm thick. Use dowels or Confirmat screws for thinner board.');
-  if (s.joint === 'cam' && !jp.dowels.length) warn.push('The case is too shallow for dowels beside the cam locks. The joints hold, but expect a little more wobble.');
-  if (s.pins && s.A && side.pinGroups.length < comps.length) warn.push('Some compartments are too short for shelf-pin holes, so adjustable shelves only fit in the taller ones.');
-  if (s.pins && s.A === 0) warn.push('Shelf-pin holes are on, but there are no adjustable shelves in the cut list.');
-  if (s.H > 1000) warn.push('A bookcase this tall can tip over. Anchor it to the wall.');
+  const warn: Warning[] = [];
+  if (L > 800) warn.push({ code: 'sag', span: L, T: s.T });
+  if (c < 180) warn.push({ code: 'shortCompartment', height: c });
+  if (s.joint === 'cam' && s.T < 15) warn.push({ code: 'camThinBoard' });
+  if (s.joint === 'cam' && !jp.dowels.length) warn.push({ code: 'noDowelRoom' });
+  if (s.pins && s.A && side.pinGroups.length < comps.length) warn.push({ code: 'pinsSomeCompartments' });
+  if (s.pins && s.A === 0) warn.push({ code: 'pinsNoShelves' });
+  if (s.H > 1000) warn.push({ code: 'tipOver' });
 
   return { s, sp, L, c, hz, comps, jp, panels, cut, hw, boardArea, bandLen, holeCount, warn, adjL, adjD };
 }
@@ -198,12 +188,4 @@ export function adjustableShelfPositions(plan: Plan): number[] {
     for (let j = 1; j <= k; j++) ys.push(cp.lo + j * gap + (j - 1) * s.T);
   });
   return ys;
-}
-
-/** Tab-separated cut list for pasting into a spreadsheet. */
-export function cutListTsv(cut: CutRow[]): string {
-  return [
-    'Part\tQty\tLength\tWidth\tThickness\tEdge band',
-    ...cut.map(c => [c.part, c.qty, fmt(c.a), fmt(c.b), fmt(c.t), c.band].join('\t')),
-  ].join('\n');
 }

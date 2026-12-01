@@ -1,6 +1,8 @@
 import type { JSX } from 'preact';
 import { STEP } from '../geometry/plan';
-import { fmt, uniqSorted } from '../geometry/format';
+import { uniqSorted } from '../geometry/format';
+import { useI18n } from '../i18n/context';
+import { panelName } from '../i18n/text';
 import type { Hole, Panel } from '../geometry/types';
 
 /** Hole symbols are enlarged so small holes stay visible on long panels. */
@@ -31,6 +33,11 @@ function HoleMark({ h, cy, minR }: { h: Hole; cy: number; minR: number }) {
 
 /** One panel lying flat on the bench: length left to right, front edge at the bottom. */
 export function PanelDrawing({ panel: p }: { panel: Panel }) {
+  const i18n = useI18n();
+  const { m, n } = i18n;
+  const isSide = p.key === 'side';
+  const along = isSide ? m.panel.alongSide : m.panel.alongHorizontal;
+  const ends = isSide ? m.panel.endsSide : m.panel.endsHorizontal;
   const len = p.len, dep = p.dep;
   const u = Math.max(len, 640) / 640;
   const fs = 11 * u;
@@ -47,7 +54,7 @@ export function PanelDrawing({ panel: p }: { panel: Panel }) {
     topDims.push(
       <g key={'x' + x}>
         <line class="tick" x1={x} y1={-8 * u} x2={x} y2={0} />
-        <text x={x} y={-(12 + lvl * 15) * u} font-size={fs} text-anchor="middle">{fmt(x)}</text>
+        <text x={x} y={-(12 + lvl * 15) * u} font-size={fs} text-anchor="middle">{n(x)}</text>
       </g>,
     );
   }
@@ -61,13 +68,13 @@ export function PanelDrawing({ panel: p }: { panel: Panel }) {
     leftDims.push(
       <g key={'y' + y}>
         <line class="tick" x1={-8 * u} y1={Y(y)} x2={0} y2={Y(y)} />
-        <text x={-11 * u} y={Y(y) + fs * 0.35} font-size={fs} text-anchor="end">{fmt(y)}</text>
+        <text x={-11 * u} y={Y(y) + fs * 0.35} font-size={fs} text-anchor="end">{n(y)}</text>
       </g>,
     );
   }
 
   return (
-    <svg viewBox={`${-padL} ${-padT} ${len + padL + padR} ${dep + padT + padB}`} role="img" aria-label={`${p.name} drilling drawing`}>
+    <svg viewBox={`${-padL} ${-padT} ${len + padL + padR} ${dep + padT + padB}`} role="img" aria-label={m.panel.drawingLabel(panelName(i18n, p))}>
       <rect class="pnl" x={0} y={0} width={len} height={dep} />
       <line class="band" x1={0} y1={dep} x2={len} y2={dep} />
 
@@ -84,23 +91,23 @@ export function PanelDrawing({ panel: p }: { panel: Panel }) {
         const a = g.start, b = g.start + (g.rows - 1) * STEP;
         return (
           <g key={'pg' + g.comp}>
-            <text class="pin-note" x={(a + b) / 2} y={dep / 2 + fs * 0.35} font-size={fs} text-anchor="middle">{g.rows} rows · 32 apart</text>
+            <text class="pin-note" x={(a + b) / 2} y={dep / 2 + fs * 0.35} font-size={fs} text-anchor="middle">{m.panel.pinRows(g.rows)}</text>
             <line class="tick" x1={a} y1={-5 * u} x2={a} y2={0} />
             <line class="tick" x1={b} y1={-5 * u} x2={b} y2={0} />
-            <text class="pin-note" x={a} y={-12 * u} font-size={fs * 0.9} text-anchor="middle">{fmt(a)}</text>
-            <text class="pin-note" x={b} y={-12 * u} font-size={fs * 0.9} text-anchor="middle">{fmt(b)}</text>
+            <text class="pin-note" x={a} y={-12 * u} font-size={fs * 0.9} text-anchor="middle">{n(a)}</text>
+            <text class="pin-note" x={b} y={-12 * u} font-size={fs * 0.9} text-anchor="middle">{n(b)}</text>
           </g>
         );
       })}
 
       {topDims}
-      <text class="lbl" x={len} y={-padT + fs * 1.2} font-size={fs} text-anchor="end">{p.along.toUpperCase()} →</text>
+      <text class="lbl" x={len} y={-padT + fs * 1.2} font-size={fs} text-anchor="end">{along.toUpperCase()} →</text>
       {leftDims}
 
-      <text class="lbl" x={len / 2} y={dep + 17 * u} font-size={fs} text-anchor="middle">FRONT EDGE · numbers on the left are from here</text>
-      <text x={0} y={dep + 34 * u} font-size={fs}>{p.ends[0]}</text>
-      <text x={len} y={dep + 34 * u} font-size={fs} text-anchor="end">{p.ends[1]}</text>
-      <text x={len} y={dep + 17 * u} font-size={fs} text-anchor="end">{fmt(len)} × {fmt(dep)}</text>
+      <text class="lbl" x={len / 2} y={dep + 17 * u} font-size={fs} text-anchor="middle">{m.panel.frontEdge}</text>
+      <text x={0} y={dep + 34 * u} font-size={fs}>{ends[0]}</text>
+      <text x={len} y={dep + 34 * u} font-size={fs} text-anchor="end">{ends[1]}</text>
+      <text x={len} y={dep + 17 * u} font-size={fs} text-anchor="end">{n(len)} × {n(dep)}</text>
     </svg>
   );
 }
