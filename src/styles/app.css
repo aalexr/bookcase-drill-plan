@@ -207,10 +207,6 @@ button.primary:hover{background:var(--accent); border-color:var(--accent)}
 .lang-switch button + button{border-left:1px solid var(--line)}
 .lang-switch button[aria-pressed="true"]{background:var(--ink); color:var(--paper)}
 
-/* Uppercasing turns "Maße" into "MASSE" (= masses), so German labels that may contain ß keep their case. */
-html[lang="de"] .eyebrow,
-html[lang="de"] .group-title{text-transform:none; letter-spacing:.03em}
-
 /* ---------- Doors and hinges ---------- */
 .sw.hinge{background:var(--hinge)}
 svg .h-hinge{fill:var(--hinge)}
