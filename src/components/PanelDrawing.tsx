@@ -10,6 +10,62 @@ function displayRadius(dia: number, minR: number) {
   return Math.max(dia / 2, minR * (0.55 + dia / 12));
 }
 
+/**
+ * A cam lock housing seen from the drilled face: the round pocket, the cam disc inside it with
+ * its mouth turned toward the panel end (the bolt comes in through the edge bore on that side),
+ * the cross slot you turn it with, and four ticks outside the pocket marking the drill centre.
+ * `dir` is -1 when the housing sits at the left end and the mouth faces left, +1 for the right.
+ */
+export function CamHousing({
+  cx,
+  cy,
+  r,
+  dir,
+}: {
+  cx: number;
+  cy: number;
+  r: number;
+  dir: -1 | 1;
+}) {
+  const disc = r * 0.72;
+  const mouth = (38 * Math.PI) / 180; // half the angle the mouth leaves open
+  const face = dir > 0 ? 0 : Math.PI;
+  const at = (rad: number, a: number) =>
+    `${cx + rad * Math.cos(a)} ${cy + rad * Math.sin(a)}`;
+  // The disc runs the long way round, from one side of the mouth to the other.
+  const discPath = `M${at(disc, face + mouth)} A${disc} ${disc} 0 1 1 ${at(disc, face - mouth)}`;
+  const slotLen = disc * 1.15,
+    slotW = disc * 0.24;
+  const tick = (a: number) => (
+    <line
+      class="cam-centre"
+      x1={cx + r * 1.12 * Math.cos(a)}
+      y1={cy + r * 1.12 * Math.sin(a)}
+      x2={cx + r * 1.5 * Math.cos(a)}
+      y2={cy + r * 1.5 * Math.sin(a)}
+    />
+  );
+  return (
+    <g class="cam-housing">
+      <circle class="ring-cam" cx={cx} cy={cy} r={r} />
+      {[0, Math.PI / 2, Math.PI, -Math.PI / 2].map(tick)}
+      <path class="cam-disc" d={discPath} />
+      {[45, -45].map((deg) => (
+        <rect
+          key={deg}
+          class="h-cam"
+          x={cx - slotLen / 2}
+          y={cy - slotW / 2}
+          width={slotLen}
+          height={slotW}
+          rx={slotW / 2}
+          transform={`rotate(${deg} ${cx} ${cy})`}
+        />
+      ))}
+    </g>
+  );
+}
+
 function HoleMark({ h, cy, minR }: { h: Hole; cy: number; minR: number }) {
   const r = displayRadius(h.dia, minR);
   // Drilled from the other face (plinth dowels under the bottom panel): dashed outline.
@@ -18,11 +74,14 @@ function HoleMark({ h, cy, minR }: { h: Hole; cy: number; minR: number }) {
       <circle class={`other-face h-ring-${h.type}`} cx={h.x} cy={cy} r={r} />
     );
   if (h.type === 'cam' && h.dia >= 10) {
+    // Drawn larger than life: at true size the disc and slot are a blur on screen.
     return (
-      <g>
-        <circle class="ring-cam" cx={h.x} cy={cy} r={r} />
-        <circle class="h-cam" cx={h.x} cy={cy} r={minR * 0.45} />
-      </g>
+      <CamHousing
+        cx={h.x}
+        cy={cy}
+        r={Math.max(r, minR * 3.6)}
+        dir={h.end === 'right' ? 1 : -1}
+      />
     );
   }
   if (h.type === 'hinge' && h.dia >= 20) {
