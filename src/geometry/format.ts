@@ -9,5 +9,7 @@ export function fmt(v: number, lang: Lang = 'en'): string {
 
 /** Unique values rounded to 0.1 mm, ascending. */
 export function uniqSorted(values: number[]): number[] {
-  return [...new Set(values.map(v => Math.round(v * 10) / 10))].sort((a, b) => a - b);
+  return [...new Set(values.map((v) => Math.round(v * 10) / 10))].sort(
+    (a, b) => a - b,
+  );
 }

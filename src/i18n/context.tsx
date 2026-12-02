@@ -12,19 +12,35 @@ const I18nContext = createContext<I18n | null>(null);
 
 function initialLang(): Lang {
   let saved: string | null = null;
-  try { saved = localStorage.getItem(STORAGE_KEY); } catch { /* storage blocked */ }
-  return detectLang(saved, typeof navigator === 'undefined' ? [] : navigator.languages ?? [navigator.language]);
+  try {
+    saved = localStorage.getItem(STORAGE_KEY);
+  } catch {
+    /* storage blocked */
+  }
+  return detectLang(
+    saved,
+    typeof navigator === 'undefined'
+      ? []
+      : (navigator.languages ?? [navigator.language]),
+  );
 }
 
 export function I18nProvider({ children }: { children: ComponentChildren }) {
   const [lang, setLangState] = useState<Lang>(initialLang);
-  const value = useMemo<I18n>(() => ({
-    ...textFor(lang),
-    setLang: (l: Lang) => {
-      setLangState(l);
-      try { localStorage.setItem(STORAGE_KEY, l); } catch { /* not saved */ }
-    },
-  }), [lang]);
+  const value = useMemo<I18n>(
+    () => ({
+      ...textFor(lang),
+      setLang: (l: Lang) => {
+        setLangState(l);
+        try {
+          localStorage.setItem(STORAGE_KEY, l);
+        } catch {
+          /* not saved */
+        }
+      },
+    }),
+    [lang],
+  );
 
   // Keep the document language and tab title in step (screen readers, hyphenation, print header).
   useEffect(() => {

@@ -1,5 +1,10 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
-import { DEFAULTS, NUMERIC_KEYS, clampSetting, sanitize } from './geometry/settings';
+import {
+  DEFAULTS,
+  NUMERIC_KEYS,
+  clampSetting,
+  sanitize,
+} from './geometry/settings';
 import type { NumericSetting, Settings } from './geometry/types';
 
 /** Same key as the original single-file page, so saved settings carry over. */
@@ -19,11 +24,20 @@ function load(): Settings {
 }
 
 function toRaw(s: Settings): RawNumbers {
-  return Object.fromEntries(NUMERIC_KEYS.map(k => [k, String(s[k])])) as RawNumbers;
+  return Object.fromEntries(
+    NUMERIC_KEYS.map((k) => [k, String(s[k])]),
+  ) as RawNumbers;
 }
 
 function toChoices(s: Settings): Choices {
-  return { joint: s.joint, B: s.B, pins: s.pins, back: s.back, doors: s.doors, doorHeight: s.doorHeight };
+  return {
+    joint: s.joint,
+    B: s.B,
+    pins: s.pins,
+    back: s.back,
+    doors: s.doors,
+    doorHeight: s.doorHeight,
+  };
 }
 
 /**
@@ -52,10 +66,13 @@ export function useSettings() {
   return {
     settings,
     raw,
-    setNumber: (k: NumericSetting, value: string) => setRaw(r => ({ ...r, [k]: value })),
+    setNumber: (k: NumericSetting, value: string) =>
+      setRaw((r) => ({ ...r, [k]: value })),
     /** Show the clamped value once the user leaves the field. */
-    commitNumber: (k: NumericSetting) => setRaw(r => ({ ...r, [k]: String(clampSetting(k, r[k])) })),
-    setChoice: <K extends keyof Choices>(k: K, value: Choices[K]) => setChoices(c => ({ ...c, [k]: value })),
+    commitNumber: (k: NumericSetting) =>
+      setRaw((r) => ({ ...r, [k]: String(clampSetting(k, r[k])) })),
+    setChoice: <K extends keyof Choices>(k: K, value: Choices[K]) =>
+      setChoices((c) => ({ ...c, [k]: value })),
     reset: () => {
       setRaw(toRaw(DEFAULTS));
       setChoices(toChoices(DEFAULTS));

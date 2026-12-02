@@ -6,7 +6,9 @@
  */
 export function printPlan(sheet?: string) {
   const root = document.documentElement;
-  const target = sheet ? document.querySelector<HTMLElement>(`[data-sheet="${sheet}"]`) : null;
+  const target = sheet
+    ? document.querySelector<HTMLElement>(`[data-sheet="${sheet}"]`)
+    : null;
 
   if (target) {
     target.setAttribute('data-print-target', '');

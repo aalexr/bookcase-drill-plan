@@ -13,7 +13,10 @@ function displayRadius(dia: number, minR: number) {
 function HoleMark({ h, cy, minR }: { h: Hole; cy: number; minR: number }) {
   const r = displayRadius(h.dia, minR);
   // Drilled from the other face (plinth dowels under the bottom panel): dashed outline.
-  if (h.face) return <circle class={`other-face h-ring-${h.type}`} cx={h.x} cy={cy} r={r} />;
+  if (h.face)
+    return (
+      <circle class={`other-face h-ring-${h.type}`} cx={h.x} cy={cy} r={r} />
+    );
   if (h.type === 'cam' && h.dia >= 10) {
     return (
       <g>
@@ -48,7 +51,8 @@ export function PanelDrawing({ panel: p }: { panel: Panel }) {
   const isSide = p.key === 'side' || p.key === 'door';
   const along = isSide ? m.panel.alongSide : m.panel.alongHorizontal;
   const ends = isSide ? m.panel.endsSide : m.panel.endsHorizontal;
-  const len = p.len, dep = p.dep;
+  const len = p.len,
+    dep = p.dep;
   // Text and symbol size scale with the drawing. Deep panels (like a door) are shrunk to fit the
   // drawing's height limit, so their depth counts too: otherwise their labels become unreadable.
   const u = Math.max(len, dep * 3, 640) / 640;
@@ -59,13 +63,17 @@ export function PanelDrawing({ panel: p }: { panel: Panel }) {
   // Dimensions along the length (above the panel). Each label takes the lowest of three rows
   // where it doesn't touch its neighbour; shelf-pin range ends are labelled the same way.
   const holeXs = uniqSorted([
-    ...p.holes.filter(h => !h.grouped).map(h => h.x),
-    ...p.bores.flatMap(b => (b.end === 'top' && b.x !== undefined ? [b.x] : [])),
+    ...p.holes.filter((h) => !h.grouped).map((h) => h.x),
+    ...p.bores.flatMap((b) =>
+      b.end === 'top' && b.x !== undefined ? [b.x] : [],
+    ),
   ]);
-  const pinEnds = p.pinGroups.flatMap(g => [g.start, g.start + (g.rows - 1) * STEP]).filter(x => !holeXs.includes(x));
+  const pinEnds = p.pinGroups
+    .flatMap((g) => [g.start, g.start + (g.rows - 1) * STEP])
+    .filter((x) => !holeXs.includes(x));
   const labels = [
-    ...holeXs.map(x => ({ x, pin: false })),
-    ...pinEnds.map(x => ({ x, pin: true })),
+    ...holeXs.map((x) => ({ x, pin: false })),
+    ...pinEnds.map((x) => ({ x, pin: true })),
   ].sort((a, b) => a.x - b.x);
   const rowEnd = [-1e9, -1e9, -1e9];
   const topDims: JSX.Element[] = [];
@@ -73,24 +81,37 @@ export function PanelDrawing({ panel: p }: { panel: Panel }) {
   for (const { x, pin } of labels) {
     const text = n(x);
     const half = (text.length * 0.62 * fs) / 2 + 3 * u;
-    let row = rowEnd.findIndex(end => x - half > end);
+    let row = rowEnd.findIndex((end) => x - half > end);
     if (row < 0) row = rowEnd.indexOf(Math.min(...rowEnd));
     rowEnd[row] = x + half;
     maxRow = Math.max(maxRow, row);
     topDims.push(
       <g key={(pin ? 'p' : 'x') + x}>
         <line class="tick" x1={x} y1={-(pin ? 5 : 8) * u} x2={x} y2={0} />
-        <text class={pin ? 'pin-note' : undefined} x={x} y={-(12 + row * 14) * u} font-size={pin ? fs * 0.9 : fs} text-anchor="middle">{text}</text>
+        <text
+          class={pin ? 'pin-note' : undefined}
+          x={x}
+          y={-(12 + row * 14) * u}
+          font-size={pin ? fs * 0.9 : fs}
+          text-anchor="middle"
+        >
+          {text}
+        </text>
       </g>,
     );
   }
-  const padL = 56 * u, padR = 22 * u, padB = 44 * u;
+  const padL = 56 * u,
+    padR = 22 * u,
+    padB = 44 * u;
   // The long edge label explains the measurements; narrow drawings get the short one.
   const [longEdge, shortEdge] =
-    p.refEdge === 'hinge' ? [m.panel.hingeEdge, m.panel.hingeEdgeShort]
-    : p.refEdge === 'floor' ? [m.panel.floorEdge, m.panel.floorEdgeShort]
-    : [m.panel.frontEdge, m.panel.frontEdgeShort];
-  const edgeLabel = longEdge.length * 0.62 * fs < len * 0.95 ? longEdge : shortEdge;
+    p.refEdge === 'hinge'
+      ? [m.panel.hingeEdge, m.panel.hingeEdgeShort]
+      : p.refEdge === 'floor'
+        ? [m.panel.floorEdge, m.panel.floorEdgeShort]
+        : [m.panel.frontEdge, m.panel.frontEdgeShort];
+  const edgeLabel =
+    longEdge.length * 0.62 * fs < len * 0.95 ? longEdge : shortEdge;
   // The "from bottom end →" heading sits above the highest label row.
   const padT = (46 + 14 * maxRow) * u;
 
@@ -99,26 +120,39 @@ export function PanelDrawing({ panel: p }: { panel: Panel }) {
   let lastY = -1e9;
   // (Bores into the top edge have no distance from the front, so they get no label here.)
   for (const y of uniqSorted([
-    ...p.holes.map(h => h.y),
-    ...p.bores.filter(b => b.end !== 'top').map(b => b.y),
-    ...(p.grooves ?? []).map(g => g.y),
+    ...p.holes.map((h) => h.y),
+    ...p.bores.filter((b) => b.end !== 'top').map((b) => b.y),
+    ...(p.grooves ?? []).map((g) => g.y),
   ])) {
     if (y - lastY < 13 * u) continue;
     lastY = y;
     leftDims.push(
       <g key={'y' + y}>
         <line class="tick" x1={-8 * u} y1={Y(y)} x2={0} y2={Y(y)} />
-        <text x={-11 * u} y={Y(y) + fs * 0.35} font-size={fs} text-anchor="end">{n(y)}</text>
+        <text x={-11 * u} y={Y(y) + fs * 0.35} font-size={fs} text-anchor="end">
+          {n(y)}
+        </text>
       </g>,
     );
   }
 
   return (
-    <svg viewBox={`${-padL} ${-padT} ${len + padL + padR} ${dep + padT + padB}`} role="img" aria-label={m.panel.drawingLabel(panelName(i18n, p))}>
+    <svg
+      viewBox={`${-padL} ${-padT} ${len + padL + padR} ${dep + padT + padB}`}
+      role="img"
+      aria-label={m.panel.drawingLabel(panelName(i18n, p))}
+    >
       <rect class="pnl" x={0} y={0} width={len} height={dep} />
       <line class="band" x1={0} y1={dep} x2={len} y2={dep} />
       {(p.grooves ?? []).map((g, i) => (
-        <rect key={'g' + i} class="groove" x={0} y={Y(g.y + g.width)} width={len} height={Math.max(g.width, 2.4 * u)} />
+        <rect
+          key={'g' + i}
+          class="groove"
+          x={0}
+          y={Y(g.y + g.width)}
+          width={len}
+          height={Math.max(g.width, 2.4 * u)}
+        />
       ))}
 
       {p.bores.map((b, i) => {
@@ -126,31 +160,82 @@ export function PanelDrawing({ panel: p }: { panel: Panel }) {
         const depth = typeof b.depth === 'number' ? b.depth : 0;
         if (b.end === 'top') {
           // Straight down from the top edge
-          return <rect key={'b' + i} class={`bore b-${b.type}`} x={(b.x ?? 0) - h / 2} y={0} width={h} height={depth} />;
+          return (
+            <rect
+              key={'b' + i}
+              class={`bore b-${b.type}`}
+              x={(b.x ?? 0) - h / 2}
+              y={0}
+              width={h}
+              height={depth}
+            />
+          );
         }
         const x0 = b.end === 'left' ? 0 : len - depth;
-        return <rect key={'b' + i} class={`bore b-${b.type}`} x={x0} y={Y(b.y) - h / 2} width={depth} height={h} />;
+        return (
+          <rect
+            key={'b' + i}
+            class={`bore b-${b.type}`}
+            x={x0}
+            y={Y(b.y) - h / 2}
+            width={depth}
+            height={h}
+          />
+        );
       })}
 
-      {p.holes.map((h, i) => <HoleMark key={'h' + i} h={h} cy={Y(h.y)} minR={minR} />)}
+      {p.holes.map((h, i) => (
+        <HoleMark key={'h' + i} h={h} cy={Y(h.y)} minR={minR} />
+      ))}
 
-      {p.pinGroups.map(g => {
-        const a = g.start, b = g.start + (g.rows - 1) * STEP;
+      {p.pinGroups.map((g) => {
+        const a = g.start,
+          b = g.start + (g.rows - 1) * STEP;
         return (
           <g key={'pg' + g.comp}>
-            <text class="pin-note" x={(a + b) / 2} y={dep / 2 + fs * 0.35} font-size={fs} text-anchor="middle">{m.panel.pinRows(g.rows)}</text>
+            <text
+              class="pin-note"
+              x={(a + b) / 2}
+              y={dep / 2 + fs * 0.35}
+              font-size={fs}
+              text-anchor="middle"
+            >
+              {m.panel.pinRows(g.rows)}
+            </text>
           </g>
         );
       })}
 
       {topDims}
-      <text class="lbl" x={len} y={-padT + fs * 1.2} font-size={fs} text-anchor="end">{along.toUpperCase()} →</text>
+      <text
+        class="lbl"
+        x={len}
+        y={-padT + fs * 1.2}
+        font-size={fs}
+        text-anchor="end"
+      >
+        {along.toUpperCase()} →
+      </text>
       {leftDims}
 
-      <text class="lbl" x={len / 2} y={dep + 17 * u} font-size={fs} text-anchor="middle">{edgeLabel}</text>
-      <text x={0} y={dep + 34 * u} font-size={fs}>{ends[0]}</text>
-      <text x={len} y={dep + 34 * u} font-size={fs} text-anchor="end">{ends[1]}</text>
-      <text x={len / 2} y={dep + 34 * u} font-size={fs} text-anchor="middle">{n(len)} × {n(dep)}</text>
+      <text
+        class="lbl"
+        x={len / 2}
+        y={dep + 17 * u}
+        font-size={fs}
+        text-anchor="middle"
+      >
+        {edgeLabel}
+      </text>
+      <text x={0} y={dep + 34 * u} font-size={fs}>
+        {ends[0]}
+      </text>
+      <text x={len} y={dep + 34 * u} font-size={fs} text-anchor="end">
+        {ends[1]}
+      </text>
+      <text x={len / 2} y={dep + 34 * u} font-size={fs} text-anchor="middle">
+        {n(len)} × {n(dep)}
+      </text>
     </svg>
   );
 }

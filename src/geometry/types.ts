@@ -64,7 +64,15 @@ export interface PartRef {
 }
 
 /** What a hole is for. The UI turns this into words in the chosen language. */
-export type HolePurpose = 'camBolt' | 'dowel' | 'confirmat' | 'pin' | 'camHousing' | 'hingeCup' | 'hingePlate' | 'plinthDowel';
+export type HolePurpose =
+  | 'camBolt'
+  | 'dowel'
+  | 'confirmat'
+  | 'pin'
+  | 'camHousing'
+  | 'hingeCup'
+  | 'hingePlate'
+  | 'plinthDowel';
 export type BorePurpose = 'camBoltBore' | 'dowel' | 'confirmatPilot';
 
 /** A hole drilled into a panel face. */
@@ -156,7 +164,15 @@ export interface JointPositions {
   screws: number[];
 }
 
-export type CutPart = 'side' | 'top' | 'bottom' | 'fixed' | 'adjustable' | 'back' | 'door' | 'plinth';
+export type CutPart =
+  | 'side'
+  | 'top'
+  | 'bottom'
+  | 'fixed'
+  | 'adjustable'
+  | 'back'
+  | 'door'
+  | 'plinth';
 
 export interface CutRow {
   part: CutPart;
@@ -172,8 +188,18 @@ export interface CutRow {
 }
 
 export type HardwareItem =
-  | 'camHousing' | 'camBolt' | 'dowel' | 'confirmat' | 'shelfPin' | 'nails' | 'wallAnchor'
-  | 'hinge' | 'mountingPlate' | 'euroScrew' | 'hingeScrew' | 'handle';
+  | 'camHousing'
+  | 'camBolt'
+  | 'dowel'
+  | 'confirmat'
+  | 'shelfPin'
+  | 'nails'
+  | 'wallAnchor'
+  | 'hinge'
+  | 'mountingPlate'
+  | 'euroScrew'
+  | 'hingeScrew'
+  | 'handle';
 export type HardwareRow = [item: HardwareItem, qty: number];
 
 export type Warning =

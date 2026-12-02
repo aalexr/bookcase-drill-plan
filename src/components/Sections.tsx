@@ -14,17 +14,23 @@ export function Overview({ plan }: { plan: Plan }) {
   const { s } = plan;
   const depthOut = s.D + (s.back === 'nailed' ? 3 : 0) + (plan.doors ? s.T : 0);
   const parts = plan.cut.reduce((a, c) => a + c.qty, 0);
-  const dec = (v: number, digits: number) => (lang === 'de' ? v.toFixed(digits).replace('.', ',') : v.toFixed(digits));
+  const dec = (v: number, digits: number) =>
+    lang === 'de' ? v.toFixed(digits).replace('.', ',') : v.toFixed(digits);
   return (
     <section class="sheet">
       <div class="sheet-head">
         <h2>{m.overview.title}</h2>
-        <span class="meta">{m.overview.outside(`${n(s.W)} × ${n(s.H)} × ${n(depthOut)}`)}</span>
+        <span class="meta">
+          {m.overview.outside(`${n(s.W)} × ${n(s.H)} × ${n(depthOut)}`)}
+        </span>
       </div>
       <div class="overview-views">
         <figure>
           <OverviewDrawing plan={plan} />
-          <figcaption class="hint caption">{m.overview.caption}{plan.doors && ' ' + m.overview.doorsCaption}</figcaption>
+          <figcaption class="hint caption">
+            {m.overview.caption}
+            {plan.doors && ' ' + m.overview.doorsCaption}
+          </figcaption>
         </figure>
         <figure>
           <ThreeDView plan={plan} />
@@ -34,14 +40,32 @@ export function Overview({ plan }: { plan: Plan }) {
       <div class="overview">
         <div class="overview-side">
           <div class="stats">
-            <div class="stat"><b>{parts}</b><span>{m.overview.parts}</span></div>
-            <div class="stat"><b>{plan.holeCount}</b><span>{m.overview.holes}</span></div>
-            <div class="stat"><b>{dec(plan.boardArea, 2)} m²</b><span>{m.overview.board(n(s.T))}</span></div>
-            <div class="stat"><b>{dec(plan.bandLen, 1)} m</b><span>{m.overview.banding}</span></div>
+            <div class="stat">
+              <b>{parts}</b>
+              <span>{m.overview.parts}</span>
+            </div>
+            <div class="stat">
+              <b>{plan.holeCount}</b>
+              <span>{m.overview.holes}</span>
+            </div>
+            <div class="stat">
+              <b>{dec(plan.boardArea, 2)} m²</b>
+              <span>{m.overview.board(n(s.T))}</span>
+            </div>
+            <div class="stat">
+              <b>{dec(plan.bandLen, 1)} m</b>
+              <span>{m.overview.banding}</span>
+            </div>
           </div>
-          {plan.warn.length
-            ? <ul class="warnings">{plan.warn.map(w => <li key={w.code}>{warningText(i18n, w)}</li>)}</ul>
-            : <p class="ok">{m.overview.ok}</p>}
+          {plan.warn.length ? (
+            <ul class="warnings">
+              {plan.warn.map((w) => (
+                <li key={w.code}>{warningText(i18n, w)}</li>
+              ))}
+            </ul>
+          ) : (
+            <p class="ok">{m.overview.ok}</p>
+          )}
         </div>
       </div>
     </section>
@@ -62,7 +86,11 @@ async function copyText(text: string): Promise<boolean> {
     document.body.appendChild(ta);
     ta.select();
     let ok = false;
-    try { ok = document.execCommand('copy'); } catch { /* ignore */ }
+    try {
+      ok = document.execCommand('copy');
+    } catch {
+      /* ignore */
+    }
     document.body.removeChild(ta);
     return ok;
   }
@@ -88,16 +116,35 @@ export function CutList({ plan }: { plan: Plan }) {
       <div class="sheet-head">
         <h2>{m.cut.title}</h2>
         <div class="row-actions no-print">
-          <span class="copy-status" aria-live="polite">{status === 'copied' ? m.cut.copied : status === 'blocked' ? m.cut.copyBlocked : ''}</span>
-          <button type="button" onClick={onCopy}>{m.cut.copy}</button>
-          <button type="button" onClick={() => printPlan('cut')}>{m.cut.printSheet}</button>
+          <span class="copy-status" aria-live="polite">
+            {status === 'copied'
+              ? m.cut.copied
+              : status === 'blocked'
+                ? m.cut.copyBlocked
+                : ''}
+          </span>
+          <button type="button" onClick={onCopy}>
+            {m.cut.copy}
+          </button>
+          <button type="button" onClick={() => printPlan('cut')}>
+            {m.cut.printSheet}
+          </button>
         </div>
       </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>{c.part}</th><th>{c.qty}</th><th>{c.length}</th><th>{c.width}</th><th>{c.thick}</th><th>{c.band}</th></tr></thead>
+          <thead>
+            <tr>
+              <th>{c.part}</th>
+              <th>{c.qty}</th>
+              <th>{c.length}</th>
+              <th>{c.width}</th>
+              <th>{c.thick}</th>
+              <th>{c.band}</th>
+            </tr>
+          </thead>
           <tbody>
-            {plan.cut.map(r => (
+            {plan.cut.map((r) => (
               <tr key={r.part}>
                 <td>{m.cut.parts[r.part]}</td>
                 <td class="num">{r.qty}</td>
@@ -110,7 +157,9 @@ export function CutList({ plan }: { plan: Plan }) {
           </tbody>
         </table>
       </div>
-      <p class="hint">{m.cut.hint(n(plan.s.D - plan.adjD), plan.s.back === 'groove')}</p>
+      <p class="hint">
+        {m.cut.hint(n(plan.s.D - plan.adjD), plan.s.back === 'groove')}
+      </p>
     </section>
   );
 }
@@ -121,14 +170,52 @@ export function Legend({ plan }: { plan: Plan }) {
   const l = m.legend;
   return (
     <div class="legend" aria-label={l.label}>
-      {jp.cams.length > 0 && <span><i class="sw cam" />{l.cam}</span>}
-      {jp.dowels.length > 0 && <span><i class="sw dowel" />{l.dowel}</span>}
-      {jp.screws.length > 0 && <span><i class="sw screw" />{l.screw}</span>}
-      {s.pins && <span><i class="sw pin" />{l.pin}</span>}
-      {plan.doors && <span><i class="sw hinge" />{l.hinge}</span>}
-      {s.P > 0 && <span><i class="sw other" />{l.otherFace}</span>}
-      {s.back === 'groove' && <span><i class="sw groove" />{l.groove}</span>}
-      <span><i class="sw bore" />{l.bore}</span>
+      {jp.cams.length > 0 && (
+        <span>
+          <i class="sw cam" />
+          {l.cam}
+        </span>
+      )}
+      {jp.dowels.length > 0 && (
+        <span>
+          <i class="sw dowel" />
+          {l.dowel}
+        </span>
+      )}
+      {jp.screws.length > 0 && (
+        <span>
+          <i class="sw screw" />
+          {l.screw}
+        </span>
+      )}
+      {s.pins && (
+        <span>
+          <i class="sw pin" />
+          {l.pin}
+        </span>
+      )}
+      {plan.doors && (
+        <span>
+          <i class="sw hinge" />
+          {l.hinge}
+        </span>
+      )}
+      {s.P > 0 && (
+        <span>
+          <i class="sw other" />
+          {l.otherFace}
+        </span>
+      )}
+      {s.back === 'groove' && (
+        <span>
+          <i class="sw groove" />
+          {l.groove}
+        </span>
+      )}
+      <span>
+        <i class="sw bore" />
+        {l.bore}
+      </span>
       <span>{l.enlarged}</span>
     </div>
   );
@@ -141,9 +228,19 @@ export function Hardware({ plan }: { plan: Plan }) {
       <h2>{m.hardware.title}</h2>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>{m.hardware.cols.item}</th><th>{m.hardware.cols.qty}</th></tr></thead>
+          <thead>
+            <tr>
+              <th>{m.hardware.cols.item}</th>
+              <th>{m.hardware.cols.qty}</th>
+            </tr>
+          </thead>
           <tbody>
-            {plan.hw.map(([item, qty]) => <tr key={item}><td>{m.hardware.items[item]}</td><td class="num">{qty}</td></tr>)}
+            {plan.hw.map(([item, qty]) => (
+              <tr key={item}>
+                <td>{m.hardware.items[item]}</td>
+                <td class="num">{qty}</td>
+              </tr>
+            ))}
           </tbody>
         </table>
       </div>
@@ -161,14 +258,42 @@ export function Tips({ plan }: { plan: Plan }) {
     <section class="sheet">
       <h2>{t.title}</h2>
       <div class="notes">
-        <div><h4>{t.referenceTitle}</h4><p>{t.reference}</p></div>
-        <div><h4>{t.depthTitle}</h4><p>{t.depth(n(s.T), n(s.T - pinDepth + 1))}</p></div>
-        <div><h4>{t.jigTitle}</h4><p>{t.jig}</p></div>
-        <div><h4>{t.fittingsTitle}</h4><p>{t.fittings(n(s.B))}</p></div>
-        <div><h4>{t.forstnerTitle}</h4><p>{t.forstner}</p></div>
-        {s.back === 'groove' && <div><h4>{t.grooveTitle}</h4><p>{t.groove(n(BACK.grooveWidth), n(BACK.grooveInset))}</p></div>}
-        {plan.doors && <div><h4>{t.hingesTitle}</h4><p>{t.hinges(n(DOOR.cupFromEdge))}</p></div>}
-        <div><h4>{t.testTitle}</h4><p>{t.test}</p></div>
+        <div>
+          <h4>{t.referenceTitle}</h4>
+          <p>{t.reference}</p>
+        </div>
+        <div>
+          <h4>{t.depthTitle}</h4>
+          <p>{t.depth(n(s.T), n(s.T - pinDepth + 1))}</p>
+        </div>
+        <div>
+          <h4>{t.jigTitle}</h4>
+          <p>{t.jig}</p>
+        </div>
+        <div>
+          <h4>{t.fittingsTitle}</h4>
+          <p>{t.fittings(n(s.B))}</p>
+        </div>
+        <div>
+          <h4>{t.forstnerTitle}</h4>
+          <p>{t.forstner}</p>
+        </div>
+        {s.back === 'groove' && (
+          <div>
+            <h4>{t.grooveTitle}</h4>
+            <p>{t.groove(n(BACK.grooveWidth), n(BACK.grooveInset))}</p>
+          </div>
+        )}
+        {plan.doors && (
+          <div>
+            <h4>{t.hingesTitle}</h4>
+            <p>{t.hinges(n(DOOR.cupFromEdge))}</p>
+          </div>
+        )}
+        <div>
+          <h4>{t.testTitle}</h4>
+          <p>{t.test}</p>
+        </div>
       </div>
     </section>
   );

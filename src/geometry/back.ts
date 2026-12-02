@@ -27,7 +27,11 @@ export function backZone(s: Settings): number {
 /** The groove, measured from the front edge like every other position on these panels. */
 export function backGroove(s: Settings): Groove | null {
   if (s.back !== 'groove') return null;
-  return { y: s.D - BACK.grooveInset - BACK.grooveWidth, width: BACK.grooveWidth, depth: grooveDepth(s.T) };
+  return {
+    y: s.D - BACK.grooveInset - BACK.grooveWidth,
+    width: BACK.grooveWidth,
+    depth: grooveDepth(s.T),
+  };
 }
 
 /** Back panel size: [height, width]. */
