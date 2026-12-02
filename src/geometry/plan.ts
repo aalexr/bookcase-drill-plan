@@ -4,6 +4,7 @@ import type {
 } from './types';
 import { addPlateHoles, doorLayout, doorPanel } from './doors';
 import { addPlinthDowels, plinthDowelXs, plinthRail } from './plinth';
+import { backGroove, backPanelSize, backZone } from './back';
 
 /** Distance of joint holes and shelf-pin columns from the front and back edges. */
 export const EDGE = 37;
@@ -100,10 +101,10 @@ function sidePanel(s: Settings, sp: HoleSpecs, hz: HorizontalPanel[], comps: Com
 
 function horizontal(
   key: Exclude<PanelKey, 'side' | 'door' | 'plinth'>, qty: number, camFace: Face,
-  s: Settings, sp: HoleSpecs, L: number, jp: JointPositions,
+  s: Settings, sp: HoleSpecs, L: number, jp: JointPositions, dep = s.D,
 ): Panel {
   const p: Panel = {
-    key, qty, len: L, dep: s.D,
+    key, qty, len: L, dep,
     face: s.joint === 'cam' ? camFace : 'none',
     refEdge: 'front',
     holes: [], bores: [], pinGroups: [],
@@ -131,8 +132,14 @@ export function computePlan(s: Settings): Plan {
 
   const side = sidePanel(s, sp, hz, comps, jp);
   const bottom = horizontal('bottom', 1, 'topFace', s, sp, L, jp);
-  const panels: Panel[] = [side, horizontal('top', 1, 'underside', s, sp, L, jp), bottom];
-  if (s.F > 0) panels.push(horizontal('fixed', s.F, 'underside', s, sp, L, jp));
+  const top = horizontal('top', 1, 'underside', s, sp, L, jp);
+  const panels: Panel[] = [side, top, bottom];
+  // A back panel in a groove: the sides, top and bottom get the groove; fixed shelves stop in front of the back.
+  const zone = backZone(s);
+  const fixedDepth = s.D - zone;
+  if (s.F > 0) panels.push(horizontal('fixed', s.F, 'underside', s, sp, L, jp, fixedDepth));
+  const groove = backGroove(s);
+  if (groove) for (const p of [side, top, bottom]) p.grooves = [groove];
   if (s.P > 0) {
     addPlinthDowels(bottom, s, sp, L);
     panels.push(plinthRail(s, sp, L));
@@ -146,17 +153,20 @@ export function computePlan(s: Settings): Plan {
 
   // Adjustable shelves: 1 mm play each side, set back 10 mm from the front.
   const adjL = L - 2;
-  const adjD = s.D - 10;
+  const adjD = s.D - 10 - zone;
   const cut: CutRow[] = [
     { part: 'side', qty: 2, a: s.H, b: s.D, t: s.T, band: 'front' },
     { part: 'top', qty: 1, a: L, b: s.D, t: s.T, band: 'front' },
     { part: 'bottom', qty: 1, a: L, b: s.D, t: s.T, band: 'front' },
   ];
-  if (s.F) cut.push({ part: 'fixed', qty: s.F, a: L, b: s.D, t: s.T, band: 'front' });
+  if (s.F) cut.push({ part: 'fixed', qty: s.F, a: L, b: fixedDepth, t: s.T, band: 'front' });
   if (s.A) cut.push({ part: 'adjustable', qty: s.A, a: adjL, b: adjD, t: s.T, band: 'front' });
   if (doors) cut.push({ part: 'door', qty: doors.count, a: doors.height, b: doors.width, t: s.T, band: 'all' });
   if (s.P > 0) cut.push({ part: 'plinth', qty: 1, a: L, b: s.P, t: s.T, band: 'none' });
-  if (s.back === 'nailed') cut.push({ part: 'back', qty: 1, a: s.H - 2, b: s.W - 2, t: 3, band: 'none' });
+  if (s.back !== 'none') {
+    const [bh, bw] = backPanelSize(s);
+    cut.push({ part: 'back', qty: 1, a: bh, b: bw, t: 3, band: 'none' });
+  }
 
   const boardArea = cut.filter(r => r.t === s.T).reduce((sum, r) => sum + r.qty * r.a * r.b, 0) / 1e6;
   const bandPerPart = (r: CutRow) => (r.band === 'front' ? r.a : r.band === 'all' ? 2 * (r.a + r.b) : 0);

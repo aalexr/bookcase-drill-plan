@@ -48,7 +48,8 @@ export function panelName({ m }: Text, p: Panel): string {
   return m.panel.names[p.key];
 }
 
-export function panelNote({ m, n }: Text, p: Panel, s: Settings): string {
+export function panelNote(t: Text, p: Panel, s: Settings): string {
+  const { m, n } = t;
   if (p.key === 'door') return m.panel.noteDoor + (p.qty > 1 ? m.panel.noteDoorPair : '');
   if (p.key === 'plinth') return m.panel.notePlinth(n(PLINTH.setback));
   if (p.key === 'side') {
@@ -56,13 +57,15 @@ export function panelNote({ m, n }: Text, p: Panel, s: Settings): string {
     return m.panel.noteSide
       + (s.joint === 'screw' ? m.panel.noteSideScrew : '')
       + (s.doors === 1 ? m.panel.noteSideDoor : '')
-      + (shared && typeof shared.depth === 'number' ? m.panel.noteSharedPins(n(shared.depth)) : '');
+      + (shared && typeof shared.depth === 'number' ? m.panel.noteSharedPins(n(shared.depth)) : '')
+      + grooveNote(t, p);
   }
   const qty = p.qty > 1 ? m.panel.noteSameQty(p.qty) : '';
   const plinth = p.holes.find(h => h.purpose === 'plinthDowel');
   const plinthNote = plinth ? m.panel.noteBottomPlinth(n(plinth.y)) : '';
-  if (p.face === 'underside' || p.face === 'topFace') return m.panel.noteCam(p.face) + plinthNote + qty;
-  return m.panel.noteEndsOnly + plinthNote + qty;
+  const extra = plinthNote + grooveNote(t, p) + qty;
+  if (p.face === 'underside' || p.face === 'topFace') return m.panel.noteCam(p.face) + extra;
+  return m.panel.noteEndsOnly + extra;
 }
 
 export function warningText({ m, n }: Text, w: Warning): string {
@@ -81,12 +84,18 @@ export function settingsSummary({ m, n }: Text, s: Settings, doors?: DoorLayout 
     m.print.board(n(s.T)),
     m.print.shelves(s.F, s.A),
     m.print.joint[s.joint](n(s.B)),
-    s.back === 'nailed' ? m.print.backNailed : m.print.backNone,
+    s.back === 'nailed' ? m.print.backNailed : s.back === 'groove' ? m.print.backGroove : m.print.backNone,
   ];
   if (s.P > 0) lines.push(m.print.plinth(n(s.P)));
   // Use the layout, not the setting: "lower" falls back to full height without a fixed shelf.
   if (doors) lines.push(m.print.doors(doors.count, doors.lower));
   return lines;
+}
+
+/** "The groove for the back panel runs the full length, 10 mm from the back edge." */
+function grooveNote({ m, n }: Text, p: Panel): string {
+  const g = p.grooves?.[0];
+  return g ? m.panel.noteGroove(n(p.dep - g.y - g.width)) : '';
 }
 
 /** Which edge a bore goes into: "Left end edge, centred (9 mm)" or "Top edge, centred (9 mm)". */

@@ -66,6 +66,15 @@ function HoleTable({ panel: p, plan }: { panel: Panel; plan: Plan }) {
               <td class="num">{holeSize(i18n, h)}</td>
             </tr>
           ))}
+          {(p.grooves ?? []).map((g, i) => (
+            <tr key={'gr' + i} class="groove-row">
+              <td><span class="dot groove" />{m.panel.grooveLabel}</td>
+              <td>{face}</td>
+              <td class="num">{m.panel.fullLength}</td>
+              <td class="num">{m.panel.grooveRange(n(g.y), n(g.y + g.width))}</td>
+              <td class="num">{m.panel.grooveSize(n(g.width), n(g.depth))}</td>
+            </tr>
+          ))}
           {p.pinGroups.map(g => (
             <tr key={'g' + g.comp} class="pin-row">
               <td><Dot type="pin" />{m.panel.pins(g.comp)}</td>

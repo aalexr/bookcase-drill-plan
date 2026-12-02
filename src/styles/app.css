@@ -218,3 +218,9 @@ svg .plinth{fill-opacity:.7}
 svg .other-face{fill:none; stroke-width:1.4px; stroke-dasharray:3 2; vector-effect:non-scaling-stroke}
 svg .h-ring-dowel{stroke:var(--dowel)}
 .sw.other{background:none; border:1.5px dashed var(--muted)}
+
+/* ---------- Back-panel groove ---------- */
+svg .groove{fill:var(--muted); fill-opacity:.28; stroke:var(--muted); stroke-width:1px; stroke-dasharray:6 3; vector-effect:non-scaling-stroke}
+.sw.groove, td .dot.groove{background:none; border-radius:1px; border:1.5px dashed var(--muted); background-color:color-mix(in srgb, var(--muted) 28%, transparent)}
+.sw.groove{width:18px; height:6px}
+tr.groove-row td{color:var(--muted)}

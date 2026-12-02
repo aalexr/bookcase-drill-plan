@@ -87,6 +87,7 @@ export function SettingsForm({ settings, raw, setNumber, commitNumber, setChoice
           <label for="in-back">{f.backPanel}</label>
           <select id="in-back" value={settings.back} onChange={e => setChoice('back', e.currentTarget.value as BackPanel)}>
             <option value="nailed">{f.backNailed}</option>
+            <option value="groove">{f.backGroove}</option>
             <option value="none">{f.backNone}</option>
           </select>
         </div>

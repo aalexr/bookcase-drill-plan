@@ -9,6 +9,7 @@ thickness, number of shelves and joint type. You get:
 - a hardware list
 - optional doors (1 or 2, full height or lower compartment) with hinge-cup and mounting-plate holes
 - optional plinth (40–150 mm) with a set-back plinth rail
+- back panel nailed on or slid into a groove (Nut)
 - print-ready output: the whole plan (one A4 page per panel) or a single sheet
 - English and German (Deutsch), with the terms used in German DIY stores
 
@@ -40,6 +41,7 @@ src/
     plan.ts          Panels, hole positions, cut list, hardware, warnings
     doors.ts         Door sizes, hinge positions, hinge-cup and mounting-plate holes
     plinth.ts        Plinth rail and its dowels
+    back.ts          Back panel size and the groove for it
     *.test.ts        Tests for the above
     settings.ts      Defaults, input limits, loading saved settings
     format.ts        Number formatting
@@ -106,6 +108,14 @@ Plinth (`src/geometry/plinth.ts`, constant `PLINTH`):
 - a plinth rail between the side panels, set back 20 mm, doweled into the underside of the
   bottom panel (Ø8 dowels about every 200 mm, 50 mm from the ends), so a cam-lock case still
   comes apart
+
+Back panel (`src/geometry/back.ts`, constant `BACK`):
+
+- 3 mm hardboard, nailed on (1 mm inside the outer edges) or in a groove
+- groove 4 mm wide, about 45 % of the board thickness deep (at most 10 mm), 10 mm from the
+  back edge, along the inside of the side panels, top and bottom
+- with a groove, fixed shelves stop in front of the back panel and adjustable shelves get
+  14 mm shallower
 
 Cam-lock and hinge dimensions vary by manufacturer. Check them against your fitting's datasheet and
 drill a test joint in an offcut before drilling real panels.

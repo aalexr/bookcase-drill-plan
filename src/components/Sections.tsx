@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Plan } from '../geometry/types';
 import { DOOR } from '../geometry/doors';
+import { BACK } from '../geometry/back';
 import { useI18n } from '../i18n/context';
 import { bandText, cutListTsv, warningText } from '../i18n/text';
 import { printPlan } from '../print';
@@ -102,7 +103,7 @@ export function CutList({ plan }: { plan: Plan }) {
           </tbody>
         </table>
       </div>
-      <p class="hint">{m.cut.hint}</p>
+      <p class="hint">{m.cut.hint(n(plan.s.D - plan.adjD), plan.s.back === 'groove')}</p>
     </section>
   );
 }
@@ -119,6 +120,7 @@ export function Legend({ plan }: { plan: Plan }) {
       {s.pins && <span><i class="sw pin" />{l.pin}</span>}
       {plan.doors && <span><i class="sw hinge" />{l.hinge}</span>}
       {s.P > 0 && <span><i class="sw other" />{l.otherFace}</span>}
+      {s.back === 'groove' && <span><i class="sw groove" />{l.groove}</span>}
       <span><i class="sw bore" />{l.bore}</span>
       <span>{l.enlarged}</span>
     </div>
@@ -157,6 +159,7 @@ export function Tips({ plan }: { plan: Plan }) {
         <div><h4>{t.jigTitle}</h4><p>{t.jig}</p></div>
         <div><h4>{t.fittingsTitle}</h4><p>{t.fittings(n(s.B))}</p></div>
         <div><h4>{t.forstnerTitle}</h4><p>{t.forstner}</p></div>
+        {s.back === 'groove' && <div><h4>{t.grooveTitle}</h4><p>{t.groove(n(BACK.grooveWidth), n(BACK.grooveInset))}</p></div>}
         {plan.doors && <div><h4>{t.hingesTitle}</h4><p>{t.hinges(n(DOOR.cupFromEdge))}</p></div>}
         <div><h4>{t.testTitle}</h4><p>{t.test}</p></div>
       </div>

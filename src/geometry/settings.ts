@@ -43,7 +43,7 @@ export function sanitize(input: unknown): Settings {
   if (o.joint === 'cam' || o.joint === 'dowel' || o.joint === 'screw') s.joint = o.joint;
   if (o.B === 24 || o.B === 34) s.B = o.B;
   if (typeof o.pins === 'boolean') s.pins = o.pins;
-  if (o.back === 'nailed' || o.back === 'none') s.back = o.back;
+  if (o.back === 'nailed' || o.back === 'groove' || o.back === 'none') s.back = o.back;
   if (o.doors === 0 || o.doors === 1 || o.doors === 2) s.doors = o.doors;
   if (o.doorHeight === 'full' || o.doorHeight === 'lower') s.doorHeight = o.doorHeight;
   return s;

@@ -91,13 +91,18 @@ export function PanelDrawing({ panel: p }: { panel: Panel }) {
     : p.refEdge === 'floor' ? [m.panel.floorEdge, m.panel.floorEdgeShort]
     : [m.panel.frontEdge, m.panel.frontEdgeShort];
   const edgeLabel = longEdge.length * 0.62 * fs < len * 0.95 ? longEdge : shortEdge;
-  const padT = (46 + 14 * Math.max(0, maxRow - 1)) * u;
+  // The "from bottom end →" heading sits above the highest label row.
+  const padT = (46 + 14 * maxRow) * u;
 
   // Dimensions from the front edge (left of the panel); skip labels that would overlap.
   const leftDims: JSX.Element[] = [];
   let lastY = -1e9;
   // (Bores into the top edge have no distance from the front, so they get no label here.)
-  for (const y of uniqSorted([...p.holes.map(h => h.y), ...p.bores.filter(b => b.end !== 'top').map(b => b.y)])) {
+  for (const y of uniqSorted([
+    ...p.holes.map(h => h.y),
+    ...p.bores.filter(b => b.end !== 'top').map(b => b.y),
+    ...(p.grooves ?? []).map(g => g.y),
+  ])) {
     if (y - lastY < 13 * u) continue;
     lastY = y;
     leftDims.push(
@@ -112,6 +117,9 @@ export function PanelDrawing({ panel: p }: { panel: Panel }) {
     <svg viewBox={`${-padL} ${-padT} ${len + padL + padR} ${dep + padT + padB}`} role="img" aria-label={m.panel.drawingLabel(panelName(i18n, p))}>
       <rect class="pnl" x={0} y={0} width={len} height={dep} />
       <line class="band" x1={0} y1={dep} x2={len} y2={dep} />
+      {(p.grooves ?? []).map((g, i) => (
+        <rect key={'g' + i} class="groove" x={0} y={Y(g.y + g.width)} width={len} height={Math.max(g.width, 2.4 * u)} />
+      ))}
 
       {p.bores.map((b, i) => {
         const h = Math.max(b.dia, 2.4 * u);

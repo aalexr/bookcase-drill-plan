@@ -1,7 +1,7 @@
 /** All lengths are in millimetres. */
 
 export type Joint = 'cam' | 'dowel' | 'screw';
-export type BackPanel = 'nailed' | 'none';
+export type BackPanel = 'nailed' | 'groove' | 'none';
 export type CamDistance = 24 | 34;
 export type DoorCount = 0 | 1 | 2;
 export type DoorHeight = 'full' | 'lower';
@@ -101,6 +101,14 @@ export interface Bore extends HoleSpec {
   purpose: BorePurpose;
 }
 
+/** A groove along the whole length of a panel's main face (for the back panel). */
+export interface Groove {
+  /** Near side of the groove, from the front edge */
+  y: number;
+  width: number;
+  depth: number;
+}
+
 export interface PinGroup {
   /** Position of the first row, from the bottom end */
   start: number;
@@ -127,6 +135,7 @@ export interface Panel {
   holes: Hole[];
   bores: Bore[];
   pinGroups: PinGroup[];
+  grooves?: Groove[];
 }
 
 export interface HorizontalPanel extends PartRef {

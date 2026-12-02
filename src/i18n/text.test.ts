@@ -210,3 +210,27 @@ describe('plinth', () => {
     expect(cutListTsv(EN, p.cut).split('\n').find(l => l.startsWith('Plinth'))).toBe('Plinth rail\t1\t764\t80\t18\t—');
   });
 });
+
+describe('back panel in a groove', () => {
+  const p = plan({ back: 'groove' });
+  const side = p.panels.find(x => x.key === 'side')!;
+  const top = p.panels.find(x => x.key === 'top')!;
+  const fixed = p.panels.find(x => x.key === 'fixed')!;
+
+  it('mentions the groove on the panels that have one', () => {
+    expect(panelNote(EN, side, p.s)).toMatch(/runs the full length, 10 mm from the back edge\. Cut it with a router or table saw before drilling\.$/);
+    expect(panelNote(DE, top, p.s)).toMatch(/Nut für die Rückwand läuft über die ganze Länge, 10 mm von der Hinterkante/);
+    expect(panelNote(EN, fixed, p.s)).not.toMatch(/groove/);
+  });
+
+  it('explains the shallower shelves in the cut-list hint', () => {
+    expect(EN.m.cut.hint(EN.n(DEFAULTS.D - p.adjD), true)).toMatch(/24 mm shallower so they sit back from the front and clear the back panel\. Fixed shelves stop in front of the back panel too\.$/);
+    expect(DE.m.cut.hint('10', false)).toMatch(/10 mm schmaler, damit sie hinter der Vorderkante zurückstehen\.$/);
+  });
+
+  it('names the groove in the print summary and the table', () => {
+    expect(settingsSummary(DE, p.s, p.doors)).toContain('3 mm Hartfaserplatte als Rückwand in Nut');
+    expect(DE.m.panel.grooveSize(DE.n(4), DE.n(8))).toBe('4 breit × 8 tief');
+    expect(EN.m.panel.grooveRange(EN.n(266), EN.n(270))).toBe('266 to 270');
+  });
+});
