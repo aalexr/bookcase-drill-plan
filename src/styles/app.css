@@ -194,6 +194,43 @@ h3 {
   padding-bottom: 4px;
 }
 
+.group-fold {
+  border: 1px solid var(--grid);
+  border-radius: 4px;
+  background: var(--bg);
+}
+
+.group-fold > .group-title {
+  margin: 0;
+  padding: 8px 10px;
+  border: 0;
+  cursor: pointer;
+  list-style: none;
+}
+
+.group-fold > .group-title::-webkit-details-marker {
+  display: none;
+}
+
+.group-fold > .group-title::after {
+  content: '+';
+  float: right;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.group-fold[open] > .group-title {
+  border-bottom: 1px solid var(--grid);
+}
+
+.group-fold[open] > .group-title::after {
+  content: '−';
+}
+
+.group-fold > .group {
+  padding: 10px;
+}
+
 .field {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 104px;
