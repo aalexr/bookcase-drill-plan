@@ -497,8 +497,10 @@ button:focus-visible {
   display: inline-block;
 }
 
-.sw.cam {
-  background: var(--accent);
+.sw-cam {
+  width: 18px;
+  height: 18px;
+  flex: none;
 }
 
 .sw.dowel {
@@ -646,6 +648,20 @@ svg .ring-cam {
   fill-opacity: 0.16;
   stroke: var(--accent);
   stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+
+svg .cam-disc {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.2px;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+svg .cam-centre {
+  stroke: var(--accent);
+  stroke-width: 1px;
   vector-effect: non-scaling-stroke;
 }
 

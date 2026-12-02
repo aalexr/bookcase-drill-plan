@@ -8,6 +8,7 @@ import { bandText, cutListTsv, warningText } from '../i18n/text';
 import { printPlan } from '../print';
 import { Copy, Printer } from 'lucide-preact';
 import { OverviewDrawing } from './OverviewDrawing';
+import { CamHousing } from './PanelDrawing';
 import { ThreeDView } from './ThreeDView';
 
 export function Overview({ plan }: { plan: Plan }) {
@@ -188,7 +189,9 @@ export function Legend({ plan }: { plan: Plan }) {
     <div class="legend" aria-label={l.label}>
       {jp.cams.length > 0 && (
         <span>
-          <i class="sw cam" />
+          <svg class="sw-cam" viewBox="-12 -12 24 24" aria-hidden="true">
+            <CamHousing cx={0} cy={0} r={7.5} dir={-1} />
+          </svg>
           {l.cam}
         </span>
       )}
