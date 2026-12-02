@@ -6,12 +6,7 @@ export const de: Messages = {
 
   header: {
     title: 'Regal-Bohrplan',
-    eyebrow: '32-mm-Raster · alle Maße in mm',
-    intro:
-      'Geben Sie die Außenmaße Ihres Regals und die Stärke der Platten ein. Sie erhalten eine Zuschnittliste und für jedes Teil eine Zeichnung, die zeigt, wo jede Bohrung sitzt, wie groß sie ist und wie tief gebohrt wird.',
     print: 'Plan drucken',
-    printHint:
-      'Jedes Teil kommt auf eine eigene Seite. Einzelne Blätter haben einen eigenen Drucken-Knopf.',
     language: 'Sprache',
   },
 
@@ -47,7 +42,7 @@ export const de: Messages = {
       '0 = kein Sockel. Der Unterboden wird um dieses Maß angehoben, und eine 20 mm zurückgesetzte Sockelblende schließt die Lücke vorne. Die Blende wird unter den Unterboden gedübelt, so lässt sich das Regal weiterhin zerlegen.',
     doors: 'Türen',
     doorCount: 'Türen',
-    doorOptions: { 0: 'Keine Türen', 1: '1 Tür', 2: '2 Türen' },
+    doorOptions: { 0: 'Keine', 1: '1', 2: '2' },
     doorHeight: 'Türhöhe',
     doorFull: 'Volle Höhe',
     doorLower: 'Nur unteres Fach',

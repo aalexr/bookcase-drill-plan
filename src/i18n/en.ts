@@ -20,12 +20,7 @@ export const en = {
 
   header: {
     title: 'Bookcase Drill Plan',
-    eyebrow: '32 mm system · all dimensions in mm',
-    intro:
-      'Enter the outside size of your bookcase and the board you are using. You get a cut list and a drawing for every panel showing where each hole goes, how wide it is and how deep to drill it.',
     print: 'Print plan',
-    printHint:
-      'Each panel prints on its own page. Single sheets have their own Print button.',
     language: 'Language',
   },
 
@@ -61,7 +56,7 @@ export const en = {
       '0 = no plinth. The bottom shelf is raised by this much, and a plinth rail set back 20 mm closes the gap at the front. The rail is doweled to the underside of the bottom shelf, so the bookcase still comes apart.',
     doors: 'Doors',
     doorCount: 'Doors',
-    doorOptions: { 0: 'No doors', 1: '1 door', 2: '2 doors' } satisfies Record<
+    doorOptions: { 0: 'No', 1: '1', 2: '2' } satisfies Record<
       DoorCount,
       string
     >,

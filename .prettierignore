@@ -1,3 +1,8 @@
 dist
 node_modules
 coverage
+
+# Impeccable skill: vendored files and generated cache
+.github/skills/
+.github/agents/impeccable-*
+.impeccable/hook.cache.json

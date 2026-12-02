@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-02T02:24:48.079+01:00",
+  "generatedAt": "2026-12-02T14:08:53.474+01:00",
   "title": "Design System: Bookcase Drill Plan",
   "extensions": {
     "colorMeta": {
@@ -143,7 +143,7 @@
     "typographyMeta": {
       "display": {
         "displayName": "Display",
-        "purpose": "Primary page title and major identity headings."
+        "purpose": "Product title in the app bar only; sized to sit on one line in a 64px bar."
       },
       "headline": {
         "displayName": "Headline",
@@ -173,7 +173,8 @@
     "breakpoints": [
       {
         "name": "layout-stack",
-        "value": "920px"
+        "value": "920px",
+        "purpose": "Above this the settings dock as a 300px rail under the 64px app bar; at or below it they stack above the sheets."
       },
       {
         "name": "overview-stack",
@@ -190,7 +191,7 @@
       "name": "Primary Button",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "Use for high-intent actions like print/export.",
+      "description": "Primary fill for high-intent actions like print/export; in the current UI it appears as the primary icon button in the app bar.",
       "html": "<button class=\"ds-btn-primary\" type=\"button\">PRINT PLAN</button>",
       "css": ".ds-btn-primary{font-family:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;font-size:13.5px;font-weight:500;cursor:pointer;padding:7px 12px;border-radius:4px;border:1px solid #17212a;background:#17212a;color:#f8faf9;transition:border-color .15s ease,background-color .15s ease}.ds-btn-primary:hover{background:#c9521a;border-color:#c9521a}.ds-btn-primary:focus-visible{outline:2px solid #c9521a;outline-offset:2px}"
     },
@@ -230,9 +231,33 @@
       "name": "Language Toggle",
       "kind": "nav",
       "refersTo": "button-default",
-      "description": "Compact segmented language switch with active-state inversion.",
+      "description": "Compact segmented language switch with active-state inversion; 32px tall to match the icon buttons beside it in the app bar.",
       "html": "<div class=\"ds-lang\" role=\"group\" aria-label=\"Language\"><button class=\"ds-lang-btn ds-lang-btn-active\" type=\"button\" aria-pressed=\"true\">EN</button><button class=\"ds-lang-btn\" type=\"button\" aria-pressed=\"false\">DE</button></div>",
-      "css": ".ds-lang{display:inline-flex;border:1px solid #c5d0ce;border-radius:4px;overflow:hidden}.ds-lang-btn{border:0;border-radius:0;padding:4px 10px;font-family:'IBM Plex Mono',ui-monospace,'SFMono-Regular',menlo,monospace;font-size:12.5px;letter-spacing:.06em;background:#f8faf9;color:#566770;cursor:pointer}.ds-lang-btn+.ds-lang-btn{border-left:1px solid #c5d0ce}.ds-lang-btn-active{background:#17212a;color:#f8faf9}.ds-lang-btn:focus-visible{outline:2px solid #c9521a;outline-offset:-2px}"
+      "css": ".ds-lang{display:inline-flex;height:32px;border:1px solid #c5d0ce;border-radius:4px;overflow:hidden}.ds-lang-btn{border:0;border-radius:0;padding:4px 10px;font-family:'IBM Plex Mono',ui-monospace,'SFMono-Regular',menlo,monospace;font-size:12.5px;letter-spacing:.06em;background:#f8faf9;color:#566770;cursor:pointer}.ds-lang-btn+.ds-lang-btn{border-left:1px solid #c5d0ce}.ds-lang-btn-active{background:#17212a;color:#f8faf9}.ds-lang-btn:focus-visible{outline:2px solid #c9521a;outline-offset:-2px}"
+    },
+    {
+      "name": "Icon Button",
+      "kind": "button",
+      "refersTo": "button-icon",
+      "description": "32px square with a 16px Lucide line icon for repeatable sheet actions (copy, print sheet). Always labelled via aria-label and title.",
+      "html": "<span style=\"display:inline-flex;gap:10px\"><button class=\"ds-btn-icon\" type=\"button\" aria-label=\"Copy cut list\" title=\"Copy cut list\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/></svg></button><button class=\"ds-btn-icon\" type=\"button\" aria-label=\"Print sheet\" title=\"Print sheet\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2\"/><path d=\"M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6\"/><rect x=\"6\" y=\"14\" width=\"12\" height=\"8\" rx=\"1\"/></svg></button></span>",
+      "css": ".ds-btn-icon{display:inline-grid;place-items:center;width:32px;height:32px;padding:0;border-radius:4px;border:1px solid var(--line,#c5d0ce);background:var(--bg,#e8edeb);color:var(--ink,#17212a);cursor:pointer}.ds-btn-icon svg{display:block}.ds-btn-icon:hover{border-color:var(--accent,#c9521a)}.ds-btn-icon:focus-visible{outline:2px solid var(--accent,#c9521a);outline-offset:2px}.ds-btn-icon-primary{background:var(--ink,#17212a);color:var(--paper,#f8faf9);border-color:var(--ink,#17212a)}.ds-btn-icon-primary:hover{background:var(--accent,#c9521a);border-color:var(--accent,#c9521a)}"
+    },
+    {
+      "name": "Primary Icon Button",
+      "kind": "button",
+      "refersTo": "button-icon-primary",
+      "description": "The app bar's print-plan action: ink fill, Action Ember on hover.",
+      "html": "<button class=\"ds-btn-icon ds-btn-icon-primary\" type=\"button\" aria-label=\"Print plan\" title=\"Print plan\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2\"/><path d=\"M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6\"/><rect x=\"6\" y=\"14\" width=\"12\" height=\"8\" rx=\"1\"/></svg></button>",
+      "css": ".ds-btn-icon{display:inline-grid;place-items:center;width:32px;height:32px;padding:0;border-radius:4px;border:1px solid var(--line,#c5d0ce);background:var(--bg,#e8edeb);color:var(--ink,#17212a);cursor:pointer}.ds-btn-icon svg{display:block}.ds-btn-icon:hover{border-color:var(--accent,#c9521a)}.ds-btn-icon:focus-visible{outline:2px solid var(--accent,#c9521a);outline-offset:2px}.ds-btn-icon-primary{background:var(--ink,#17212a);color:var(--paper,#f8faf9);border-color:var(--ink,#17212a)}.ds-btn-icon-primary:hover{background:var(--accent,#c9521a);border-color:var(--accent,#c9521a)}"
+    },
+    {
+      "name": "App Bar",
+      "kind": "nav",
+      "refersTo": "app-bar",
+      "description": "Sticky single-row bar: product title left, language switch and primary print right, rule line below.",
+      "html": "<header class=\"ds-bar\"><h1 class=\"ds-bar-title\">Bookcase Drill Plan</h1><div class=\"ds-bar-lang\" role=\"group\" aria-label=\"Language\"><button type=\"button\" aria-pressed=\"true\" class=\"on\">EN</button><button type=\"button\" aria-pressed=\"false\">DE</button></div><button class=\"ds-btn-icon ds-btn-icon-primary\" type=\"button\" aria-label=\"Print plan\" title=\"Print plan\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2\"/><path d=\"M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6\"/><rect x=\"6\" y=\"14\" width=\"12\" height=\"8\" rx=\"1\"/></svg></button></header>",
+      "css": ".ds-btn-icon{display:inline-grid;place-items:center;width:32px;height:32px;padding:0;border-radius:4px;border:1px solid var(--line,#c5d0ce);background:var(--bg,#e8edeb);color:var(--ink,#17212a);cursor:pointer}.ds-btn-icon svg{display:block}.ds-btn-icon:hover{border-color:var(--accent,#c9521a)}.ds-btn-icon:focus-visible{outline:2px solid var(--accent,#c9521a);outline-offset:2px}.ds-btn-icon-primary{background:var(--ink,#17212a);color:var(--paper,#f8faf9);border-color:var(--ink,#17212a)}.ds-btn-icon-primary:hover{background:var(--accent,#c9521a);border-color:var(--accent,#c9521a)}.ds-bar{display:flex;align-items:center;gap:12px;height:64px;padding:0 24px 0 18px;background:var(--bg,#e8edeb);border-bottom:1px solid var(--line,#c5d0ce);color:var(--ink,#17212a)}.ds-bar-title{margin:0;font-family:'Barlow Condensed','Arial Narrow',arial,sans-serif;font-weight:700;font-size:34px;line-height:1;letter-spacing:.01em;text-transform:uppercase}.ds-bar-lang{display:inline-flex;height:32px;margin-left:auto;border:1px solid var(--line,#c5d0ce);border-radius:4px;overflow:hidden}.ds-bar-lang button{border:0;padding:4px 10px;font-family:'IBM Plex Mono',ui-monospace,menlo,monospace;font-size:12.5px;letter-spacing:.06em;background:var(--paper,#f8faf9);color:var(--muted,#566770);cursor:pointer}.ds-bar-lang button+button{border-left:1px solid var(--line,#c5d0ce)}.ds-bar-lang button.on{background:var(--ink,#17212a);color:var(--paper,#f8faf9)}"
     }
   ],
   "narrative": {
@@ -260,20 +285,32 @@
         "section": "layout"
       },
       {
+        "name": "The Edge Alignment Rule",
+        "body": "The app bar shares its edges with what sits below it: the title starts on the rail's label column (`18px`), and the bar's last control ends on the sheets' right edge (`24px`). Sheet heading rows centre their heading and actions vertically.",
+        "section": "layout"
+      },
+      {
         "name": "The Flat-By-Default Rule",
         "body": "No decorative shadows; depth is conveyed through contrast between workbench field, sheet paper, and structural lines.",
         "section": "elevation"
+      },
+      {
+        "name": "The Named Icon Rule",
+        "body": "An icon-only button always carries its translated action name as both `aria-label` and `title`, and its icon is `aria-hidden`. Icons come from one family (Lucide, line style, `16px`); no glyphs or emoji stand in for them.",
+        "section": "components"
       }
     ],
     "dos": [
-      "Do keep measurement-critical interfaces mono/tabular where comparison speed matters.",
-      "Do use functional signal colors only for their domain semantics (dowel/pin/screw/hinge/warning).",
-      "Do preserve flat structural depth with explicit borders and tonal separation."
+      "**Do** keep measurement-critical interfaces mono/tabular where comparison speed matters.",
+      "**Do** use functional signal colors only for their domain semantics (dowel/pin/screw/hinge/warning).",
+      "**Do** preserve flat structural depth with explicit borders and tonal separation.",
+      "**Do** keep controls in a shared row at one height (`32px`) so the app bar and sheet heading rows line up."
     ],
     "donts": [
-      "Don't introduce glossy, playful, or decorative treatments that compete with measurement tasks.",
-      "Don't replace clear structural separators with subtle effects that reduce print or screen legibility.",
-      "Don't use functional drilling colors as generic branding accents."
+      "**Don't** introduce glossy, playful, or decorative treatments that compete with measurement tasks.",
+      "**Don't** replace clear structural separators with subtle effects that reduce print or screen legibility.",
+      "**Don't** use functional drilling colors as generic branding accents.",
+      "**Don't** put an eyebrow, kicker or intro paragraph above or beside the product title; the app bar stays a single row."
     ]
   }
 }
