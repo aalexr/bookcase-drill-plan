@@ -25,7 +25,7 @@ export const en = {
       'Enter the outside size of your bookcase and the board you are using. You get a cut list and a drawing for every panel showing where each hole goes, how wide it is and how deep to drill it.',
     print: 'Print plan',
     printHint:
-      'Each panel prints on its own page. Single sheets have their own Print button.',
+      'Each panel prints on its own page. Before drilling, check your fitting datasheet and test one joint in offcuts.',
     language: 'Language',
   },
 
@@ -192,6 +192,8 @@ export const en = {
     pinRows: (n: number) => `${n} rows · 32 apart`,
     drawingLabel: (name: string) => `${name} drilling drawing`,
     printSheet: 'Print sheet',
+    printHint:
+      'Before drilling, check your fitting datasheet and test one joint in offcuts.',
     cols: {
       hole: 'Hole',
       face: 'Face / edge',

@@ -9,15 +9,22 @@ export function printPlan(sheet?: string) {
   const target = sheet
     ? document.querySelector<HTMLElement>(`[data-sheet="${sheet}"]`)
     : null;
+  const printTarget = target?.closest<HTMLElement>('.sheet-collapsible') ?? target;
+  const collapsibles = Array.from(
+    document.querySelectorAll<HTMLDetailsElement>('.sheet-collapsible'),
+  );
+  const previouslyClosed = collapsibles.filter((d) => !d.open);
+  for (const d of previouslyClosed) d.open = true;
 
-  if (target) {
-    target.setAttribute('data-print-target', '');
+  if (printTarget) {
+    printTarget.setAttribute('data-print-target', '');
     root.dataset.print = 'one';
   }
 
   const cleanup = () => {
     delete root.dataset.print;
-    target?.removeAttribute('data-print-target');
+    printTarget?.removeAttribute('data-print-target');
+    for (const d of previouslyClosed) d.open = false;
     window.removeEventListener('afterprint', cleanup);
   };
   window.addEventListener('afterprint', cleanup);

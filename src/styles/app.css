@@ -365,6 +365,11 @@ button:focus-visible {
   cursor: pointer;
 }
 
+.sheet-collapsible-summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 .sheet-collapsible-summary-main {
   display: flex;
   justify-content: space-between;
@@ -383,6 +388,7 @@ button:focus-visible {
 .sheet-collapsible-summary-actions button {
   text-transform: none;
   letter-spacing: 0;
+  white-space: nowrap;
 }
 
 .sheet-collapsible-summary::-webkit-details-marker {
@@ -413,6 +419,17 @@ button:focus-visible {
 
 .panel-sheet-collapsible .panel-sheet-head {
   display: none;
+}
+
+@media (width <= 760px) {
+  .sheet-collapsible-summary {
+    font-size: 19px;
+  }
+
+  .sheet-collapsible-summary-main {
+    display: grid;
+    gap: 6px;
+  }
 }
 
 .sheet-head {
@@ -453,15 +470,9 @@ button:focus-visible {
 
 .overview {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 24px;
   align-items: start;
-}
-
-@media (width <= 700px) {
-  .overview {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 
 .overview svg {
@@ -953,7 +964,7 @@ button.primary:hover {
   }
 
   .overview {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    grid-template-columns: minmax(0, 1fr);
     gap: 8mm;
   }
 

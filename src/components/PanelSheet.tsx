@@ -195,6 +195,8 @@ export function PanelSheet({
         <span class="sheet-collapsible-summary-actions">
           <button
             type="button"
+            title={m.panel.printHint}
+            aria-label={`${m.panel.printSheet}. ${m.panel.printHint}`}
             onClick={(e) => {
               e.preventDefault();
               e.stopPropagation();
@@ -218,6 +220,8 @@ export function PanelSheet({
             <button
               type="button"
               class="no-print"
+              title={m.panel.printHint}
+              aria-label={`${m.panel.printSheet}. ${m.panel.printHint}`}
               onClick={() => printPlan(panel.key)}
             >
               {m.panel.printSheet}
