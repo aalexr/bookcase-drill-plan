@@ -524,17 +524,23 @@ button:focus-visible {
 }
 
 .drawing {
+  container-type: inline-size;
   overflow-x: auto;
   border: 1px solid var(--grid);
   border-radius: 4px;
   background: var(--bg);
 }
 
+/* Text and symbols are sized for a drawing at most about 3 times wider than deep (see u in
+   PanelDrawing). Capping the height at 44 % of the width holds deep panels (doors, deep
+   shelves) to that shape, so their labels match the other sheets instead of growing with
+   the drawing. The SVG centres the panel in the wider box. */
 .drawing svg {
   display: block;
   width: 100%;
   min-width: 640px;
   height: auto;
+  max-height: max(44cqw, 282px);
 }
 
 .table-wrap {

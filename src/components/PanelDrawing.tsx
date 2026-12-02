@@ -74,12 +74,13 @@ function HoleMark({ h, cy, minR }: { h: Hole; cy: number; minR: number }) {
       <circle class={`other-face h-ring-${h.type}`} cx={h.x} cy={cy} r={r} />
     );
   if (h.type === 'cam' && h.dia >= 10) {
-    // Drawn larger than life: at true size the disc and slot are a blur on screen.
+    // Drawn larger than life: at true size the disc and slot are a blur on screen. At most
+    // twice true size, so it stays clear of the dowel bores 32 mm away.
     return (
       <CamHousing
         cx={h.x}
         cy={cy}
-        r={Math.max(r, minR * 3.6)}
+        r={Math.max(r, Math.min(minR * 3.6, h.dia))}
         dir={h.end === 'right' ? 1 : -1}
       />
     );
@@ -159,9 +160,15 @@ export function PanelDrawing({ panel: p }: { panel: Panel }) {
       </g>,
     );
   }
+  // The end names and the panel size share the row under the edge label; on narrow panels
+  // they would overlap, so the size drops to a row of its own.
+  const sizeText = `${n(len)} × ${n(dep)}`;
+  const sizeOwnRow =
+    (ends[0].length + ends[1].length + sizeText.length) * 0.62 * fs + 24 * u >
+    len;
   const padL = 56 * u,
     padR = 22 * u,
-    padB = 44 * u;
+    padB = (sizeOwnRow ? 61 : 44) * u;
   // The long edge label explains the measurements; narrow drawings get the short one.
   const [longEdge, shortEdge] =
     p.refEdge === 'hinge'
@@ -292,8 +299,13 @@ export function PanelDrawing({ panel: p }: { panel: Panel }) {
       <text x={len} y={dep + 34 * u} font-size={fs} text-anchor="end">
         {ends[1]}
       </text>
-      <text x={len / 2} y={dep + 34 * u} font-size={fs} text-anchor="middle">
-        {n(len)} × {n(dep)}
+      <text
+        x={len / 2}
+        y={dep + (sizeOwnRow ? 51 : 34) * u}
+        font-size={fs}
+        text-anchor="middle"
+      >
+        {sizeText}
       </text>
     </svg>
   );
