@@ -186,7 +186,7 @@ export function PanelSheet({ panel, plan }: { panel: Panel; plan: Plan }) {
           </span>
           <button
             type="button"
-            class="no-print"
+            class="icon no-print"
             onClick={() => printPlan(panel.key)}
             aria-label={m.panel.printSheet}
             title={m.panel.printSheet}

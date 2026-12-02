@@ -126,6 +126,7 @@ export function CutList({ plan }: { plan: Plan }) {
           </span>
           <button
             type="button"
+            class="icon"
             onClick={onCopy}
             aria-label={m.cut.copy}
             title={m.cut.copy}
@@ -134,6 +135,7 @@ export function CutList({ plan }: { plan: Plan }) {
           </button>
           <button
             type="button"
+            class="icon"
             onClick={() => printPlan('cut')}
             aria-label={m.cut.printSheet}
             title={m.cut.printSheet}

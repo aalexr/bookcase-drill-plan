@@ -54,7 +54,7 @@ export function App() {
         <div class="header-actions no-print">
           <button
             type="button"
-            class="primary"
+            class="primary icon"
             onClick={() => printPlan()}
             aria-label={m.header.print}
             title={m.header.print}
