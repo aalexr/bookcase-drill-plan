@@ -4,6 +4,7 @@ import { DEFAULTS } from '../geometry/settings';
 import type { Settings } from '../geometry/types';
 import { de } from './de';
 import { en } from './en';
+import { ru } from './ru';
 import {
   boreEdge,
   boreLabel,
@@ -19,6 +20,7 @@ import {
 
 const EN = textFor('en');
 const DE = textFor('de');
+const RU = textFor('ru');
 const plan = (over: Partial<Settings> = {}) =>
   computePlan({ ...DEFAULTS, ...over });
 
@@ -45,9 +47,12 @@ function walk(
   }
 }
 
-describe('message catalogues', () => {
-  it('German has the same keys and kinds of values as English, and nothing is empty', () => {
-    walk(en, de, 'm', (path, a, b) => {
+describe.each([
+  ['German', de],
+  ['Russian', ru],
+])('%s message catalogue', (_, cat) => {
+  it('has the same keys and kinds of values as English, and nothing is empty', () => {
+    walk(en, cat, 'm', (path, a, b) => {
       expect(typeof b, path).toBe(typeof a);
       if (Array.isArray(a))
         expect((b as unknown[]).length, path).toBe(a.length);
@@ -55,16 +60,16 @@ describe('message catalogues', () => {
     });
   });
 
-  it('has no English text left in the German catalogue', () => {
+  it('has no English text left', () => {
     const sameOnPurpose = new Set([
       'm.cut.bandNone',
       'm.panel.faces.none',
-      // Door counts are bare digits in both languages.
+      // Door counts are bare digits in every language.
       'm.form.doorOptions.1',
       'm.form.doorOptions.2',
     ]);
     const leftovers: string[] = [];
-    walk(en, de, 'm', (path, a, b) => {
+    walk(en, cat, 'm', (path, a, b) => {
       if (typeof a === 'string' && a === b && !sameOnPurpose.has(path))
         leftovers.push(path);
       if (Array.isArray(a))
@@ -181,6 +186,20 @@ describe('print summary', () => {
       'Keine Rückwand',
     ]);
   });
+
+  it('uses Russian plural forms', () => {
+    expect(settingsSummary(RU, DEFAULTS).slice(0, 3)).toEqual([
+      '800 × 2020 × 280 мм снаружи',
+      'плита 18 мм',
+      '1 неподвижная полка, 4 переставные полки',
+    ]);
+    expect(RU.m.print.shelves(5, 21)).toBe(
+      '5 неподвижных полок, 21 переставная полка',
+    );
+    expect(RU.m.print.shelves(11, 12)).toBe(
+      '11 неподвижных полок, 12 переставных полок',
+    );
+  });
 });
 
 describe('cut list for spreadsheets', () => {
@@ -192,6 +211,14 @@ describe('cut list for spreadsheets', () => {
     expect(tsv[0]).toBe('Teil\tAnzahl\tLänge\tBreite\tStärke\tKante');
     expect(tsv[1]).toBe('Seitenwand\t2\t2020\t280\t18\tVorderkante');
     expect(tsv[2]).toBe('Rückwand (Hartfaserplatte)\t1\t2018\t798,5\t3\t—');
+  });
+
+  it('uses a decimal comma in Russian', () => {
+    expect(
+      cutListTsv(RU, [
+        { part: 'back', qty: 1, a: 2018, b: 798.5, t: 3, band: 'none' },
+      ]).split('\n')[1],
+    ).toBe('Задняя стенка (ДВП)\t1\t2018\t798,5\t3\t—');
   });
 
   it('keeps the English version', () => {
@@ -208,6 +235,8 @@ describe('language detection', () => {
     expect(detectLang(null, ['fr-FR', 'de-AT'])).toBe('de');
     expect(detectLang(null, ['fr-FR'])).toBe('en');
     expect(detectLang('xx', [])).toBe('en');
+    expect(detectLang('ru', ['de-DE'])).toBe('ru');
+    expect(detectLang(null, ['ru-RU', 'en'])).toBe('ru');
   });
 });
 

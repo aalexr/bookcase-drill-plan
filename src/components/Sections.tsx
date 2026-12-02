@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Plan } from '../geometry/types';
 import { DOOR } from '../geometry/doors';
 import { BACK } from '../geometry/back';
+import { decimalComma } from '../geometry/format';
 import { useI18n } from '../i18n/context';
 import { bandText, cutListTsv, warningText } from '../i18n/text';
 import { printPlan } from '../print';
@@ -16,7 +17,9 @@ export function Overview({ plan }: { plan: Plan }) {
   const depthOut = s.D + (s.back === 'nailed' ? 3 : 0) + (plan.doors ? s.T : 0);
   const parts = plan.cut.reduce((a, c) => a + c.qty, 0);
   const dec = (v: number, digits: number) =>
-    lang === 'de' ? v.toFixed(digits).replace('.', ',') : v.toFixed(digits);
+    decimalComma(lang)
+      ? v.toFixed(digits).replace('.', ',')
+      : v.toFixed(digits);
   return (
     <section class="sheet">
       <div class="sheet-head">

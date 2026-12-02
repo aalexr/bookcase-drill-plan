@@ -77,7 +77,9 @@ export function App() {
           <div class="print-summary">
             <strong>{m.header.title}</strong> ·{' '}
             {m.print.printed(
-              new Date().toLocaleDateString(lang === 'de' ? 'de-DE' : 'en-GB'),
+              new Date().toLocaleDateString(
+                { en: 'en-GB', de: 'de-DE', ru: 'ru-RU' }[lang],
+              ),
             )}
             <div>{settingsSummary(i18n, settings, plan.doors).join(' · ')}</div>
           </div>

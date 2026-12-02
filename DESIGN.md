@@ -19,19 +19,19 @@ colors:
   wood-edge: '#a6895a'
 typography:
   display:
-    fontFamily: "'Barlow Condensed', 'Arial Narrow', arial, sans-serif"
+    fontFamily: "'Barlow Condensed', 'Roboto Condensed', 'Arial Narrow', arial, sans-serif"
     fontSize: 'clamp(22px, 4vw, 34px)'
     fontWeight: 700
     lineHeight: 1
     letterSpacing: '0.01em'
   headline:
-    fontFamily: "'Barlow Condensed', 'Arial Narrow', arial, sans-serif"
+    fontFamily: "'Barlow Condensed', 'Roboto Condensed', 'Arial Narrow', arial, sans-serif"
     fontSize: '26px'
     fontWeight: 600
     lineHeight: 1.1
     letterSpacing: '0.03em'
   title:
-    fontFamily: "'Barlow Condensed', 'Arial Narrow', arial, sans-serif"
+    fontFamily: "'Barlow Condensed', 'Roboto Condensed', 'Arial Narrow', arial, sans-serif"
     fontSize: '22px'
     fontWeight: 600
     lineHeight: 1.1
@@ -148,7 +148,7 @@ The palette is role-driven: neutral drafting surfaces with explicit function col
 
 ## Typography
 
-**Display Font:** Barlow Condensed (fallback: Arial Narrow, Arial, sans-serif)  
+**Display Font:** Barlow Condensed; Roboto Condensed for Cyrillic, which Barlow lacks (fallback: Arial Narrow, Arial, sans-serif)  
 **Body Font:** IBM Plex Sans (fallback: system UI stack)  
 **Label/Mono Font:** IBM Plex Mono (fallback: ui-monospace stack)
 

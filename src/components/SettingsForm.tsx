@@ -105,8 +105,8 @@ export function SettingsForm({
       </Group>
       <Group title={f.joints}>
         <div class="field wide">
-          <label for="in-joint">{f.connectWith}</label>
           <select
+            aria-label={f.connectWith}
             id="in-joint"
             value={settings.joint}
             onChange={(e) => setChoice('joint', e.currentTarget.value as Joint)}
@@ -134,8 +134,8 @@ export function SettingsForm({
       </Group>
       <Group title={f.back}>
         <div class="field wide">
-          <label for="in-back">{f.backPanel}</label>
           <select
+            aria-label={f.backPanel}
             id="in-back"
             value={settings.back}
             onChange={(e) =>
