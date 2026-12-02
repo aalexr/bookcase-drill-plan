@@ -3,7 +3,7 @@
 A small web tool for planning flat-pack style bookcases. Enter the outside size, board
 thickness, number of shelves and joint type. You get:
 
-- a front view with clear heights and warnings
+- a front view with clear heights and warnings, and a 3D view with outside and inside dimensions
 - a cut list (copyable into a spreadsheet)
 - a drilling drawing and hole table for every panel (32 mm system)
 - a hardware list
@@ -49,6 +49,7 @@ src/
   components/        Preact components
     SettingsForm.tsx The settings on the left
     OverviewDrawing.tsx  Front view SVG
+    ThreeDView.tsx       3D view (oblique projection) with outside and inside dimensions
     PanelDrawing.tsx     Drilling drawing SVG for one panel
     PanelSheet.tsx       Drawing + hole table for one panel
     Sections.tsx         Overview, cut list, legend, hardware, tips

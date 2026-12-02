@@ -61,6 +61,8 @@ export const de: Messages = {
     banding: 'Umleimer',
     ok: 'Keine Probleme mit diesen Maßen gefunden.',
     drawingLabel: 'Vorderansicht des Regals',
+    view3dLabel: '3D-Ansicht des Regals ohne Türen',
+    caption3d: '3D-Ansicht ohne Türen: Außenbreite, -tiefe und -höhe sowie die lichte Breite, Höhe und Tiefe innen.',
     doorsCaption: 'Türen sind als Umriss gezeichnet, die Markierungen zeigen die Scharniere.',
   },
 

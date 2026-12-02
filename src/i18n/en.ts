@@ -66,6 +66,8 @@ export const en = {
     banding: 'Edge banding',
     ok: 'No problems found with these dimensions.',
     drawingLabel: 'Front view of the bookcase',
+    view3dLabel: '3D view of the bookcase without doors',
+    caption3d: '3D view without doors: outside width, depth and height, and the clear inside width, height and depth.',
     doorsCaption: 'Doors are drawn as outlines; the marks show the hinges.',
   },
 

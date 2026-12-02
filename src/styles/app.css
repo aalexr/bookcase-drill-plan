@@ -134,7 +134,7 @@ svg .pin-note{fill:var(--pin)}
 .row-actions{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
 .copy-status{font-size:13px; color:var(--pin)}
 @media (prefers-reduced-motion: reduce){ *{transition:none!important} }
-.overview .caption{text-align:center; margin-top:6px}
+.overview .caption, .overview-views .caption{text-align:center; margin-top:6px}
 .overview-side{display:grid; gap:16px; align-content:start}
 
 /* ---------- Print ---------- */
@@ -177,7 +177,10 @@ button.primary:hover{background:var(--accent); border-color:var(--accent)}
   h2, h3, .sheet-head{break-after:avoid}
   .sheet:not(.panel-sheet){break-inside:avoid}
   .overview{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); gap:8mm}
-  .overview svg{max-height:105mm; width:auto; max-width:100%}
+  .overview-views{grid-template-columns:repeat(2, minmax(0,1fr)); gap:6mm}
+  /* (more specific than the screen rule further down, which would otherwise win) */
+  .overview-views figure svg{max-height:88mm; width:auto; max-width:100%}
+  .overview .stats{grid-template-columns:repeat(4, minmax(0,1fr))}
   .warnings li{border:0.3mm solid var(--warn); border-left-width:1mm}
 
   .drawing{overflow:visible; border-color:var(--line)}
@@ -186,6 +189,8 @@ button.primary:hover{background:var(--accent); border-color:var(--accent)}
   table{font-size:9pt}
   th, td{padding:1mm 2mm}
   thead{display:table-header-group}
+  /* Hole names on one line: the other columns hold short values and have room to spare */
+  .panel-sheet td:first-child{white-space:nowrap}
   tr, .drawing, .stats, .warnings li, .notes div{break-inside:avoid}
   .notes{grid-template-columns:1fr 1fr}
 
@@ -224,3 +229,22 @@ svg .groove{fill:var(--muted); fill-opacity:.28; stroke:var(--muted); stroke-wid
 .sw.groove, td .dot.groove{background:none; border-radius:1px; border:1.5px dashed var(--muted); background-color:color-mix(in srgb, var(--muted) 28%, transparent)}
 .sw.groove{width:18px; height:6px}
 tr.groove-row td{color:var(--muted)}
+
+/* ---------- Front view + 3D view ---------- */
+.overview-views{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:24px; align-items:end}
+.overview-views figure{margin:0; min-width:0}
+.overview-views svg{width:100%; max-width:380px; max-height:560px; height:auto; display:block; margin:0 auto}
+@media (max-width:700px){ .overview-views{grid-template-columns:minmax(0,1fr)} }
+.overview{grid-template-columns:minmax(0,1fr)}
+.overview .stats{grid-template-columns:repeat(4, minmax(0,1fr))}
+@media (max-width:560px){ .overview .stats{grid-template-columns:repeat(2, minmax(0,1fr))} }
+svg .face3d{fill:var(--wood); stroke:var(--wood-edge); stroke-width:1px; vector-effect:non-scaling-stroke}
+svg .edge3d{fill:color-mix(in srgb, var(--wood) 78%, var(--wood-edge)); stroke:var(--wood-edge); stroke-width:1px; vector-effect:non-scaling-stroke}
+svg .side3d{fill:color-mix(in srgb, var(--wood) 88%, var(--wood-edge)); stroke:var(--wood-edge); stroke-width:1px; vector-effect:non-scaling-stroke}
+svg .inner3d{fill:color-mix(in srgb, var(--wood) 70%, var(--bg)); stroke:var(--wood-edge); stroke-width:1px; vector-effect:non-scaling-stroke}
+svg .back3d{fill:color-mix(in srgb, var(--wood) 55%, var(--bg)); stroke:var(--wood-edge); stroke-width:1px; vector-effect:non-scaling-stroke}
+svg .adj3d{fill:var(--wood); fill-opacity:.55; stroke:var(--wood-edge); stroke-width:1px; stroke-dasharray:4 3; vector-effect:non-scaling-stroke}
+svg .pin3d{fill:var(--pin); fill-opacity:.8}
+svg .dim3d-line{stroke:var(--dowel); stroke-width:1.1px; fill:none; vector-effect:non-scaling-stroke}
+svg .dim3d-end{fill:var(--dowel)}
+svg text.dim3d{fill:var(--dowel); font-weight:500; paint-order:stroke; stroke:var(--paper); stroke-width:3px; stroke-linejoin:round}

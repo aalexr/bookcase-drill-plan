@@ -6,6 +6,7 @@ import { useI18n } from '../i18n/context';
 import { bandText, cutListTsv, warningText } from '../i18n/text';
 import { printPlan } from '../print';
 import { OverviewDrawing } from './OverviewDrawing';
+import { ThreeDView } from './ThreeDView';
 
 export function Overview({ plan }: { plan: Plan }) {
   const i18n = useI18n();
@@ -20,11 +21,17 @@ export function Overview({ plan }: { plan: Plan }) {
         <h2>{m.overview.title}</h2>
         <span class="meta">{m.overview.outside(`${n(s.W)} × ${n(s.H)} × ${n(depthOut)}`)}</span>
       </div>
-      <div class="overview">
-        <div>
+      <div class="overview-views">
+        <figure>
           <OverviewDrawing plan={plan} />
-          <p class="hint caption">{m.overview.caption}{plan.doors && ' ' + m.overview.doorsCaption}</p>
-        </div>
+          <figcaption class="hint caption">{m.overview.caption}{plan.doors && ' ' + m.overview.doorsCaption}</figcaption>
+        </figure>
+        <figure>
+          <ThreeDView plan={plan} />
+          <figcaption class="hint caption">{m.overview.caption3d}</figcaption>
+        </figure>
+      </div>
+      <div class="overview">
         <div class="overview-side">
           <div class="stats">
             <div class="stat"><b>{parts}</b><span>{m.overview.parts}</span></div>
