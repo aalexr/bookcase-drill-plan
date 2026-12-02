@@ -56,7 +56,13 @@ describe('message catalogues', () => {
   });
 
   it('has no English text left in the German catalogue', () => {
-    const sameOnPurpose = new Set(['m.cut.bandNone', 'm.panel.faces.none']);
+    const sameOnPurpose = new Set([
+      'm.cut.bandNone',
+      'm.panel.faces.none',
+      // Door counts are bare digits in both languages.
+      'm.form.doorOptions.1',
+      'm.form.doorOptions.2',
+    ]);
     const leftovers: string[] = [];
     walk(en, de, 'm', (path, a, b) => {
       if (typeof a === 'string' && a === b && !sameOnPurpose.has(path))
