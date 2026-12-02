@@ -1,3 +1,4 @@
+import { Printer } from 'lucide-preact';
 import { STEP } from '../geometry/plan';
 import type { Bore, Hole, HoleType, Panel, Plan } from '../geometry/types';
 import { useI18n } from '../i18n/context';
@@ -187,8 +188,10 @@ export function PanelSheet({ panel, plan }: { panel: Panel; plan: Plan }) {
             type="button"
             class="no-print"
             onClick={() => printPlan(panel.key)}
+            aria-label={m.panel.printSheet}
+            title={m.panel.printSheet}
           >
-            {m.panel.printSheet}
+            <Printer size={16} aria-hidden="true" />
           </button>
         </div>
       </div>

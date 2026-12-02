@@ -5,6 +5,7 @@ import { BACK } from '../geometry/back';
 import { useI18n } from '../i18n/context';
 import { bandText, cutListTsv, warningText } from '../i18n/text';
 import { printPlan } from '../print';
+import { Printer } from 'lucide-preact';
 import { OverviewDrawing } from './OverviewDrawing';
 import { ThreeDView } from './ThreeDView';
 
@@ -126,8 +127,13 @@ export function CutList({ plan }: { plan: Plan }) {
           <button type="button" onClick={onCopy}>
             {m.cut.copy}
           </button>
-          <button type="button" onClick={() => printPlan('cut')}>
-            {m.cut.printSheet}
+          <button
+            type="button"
+            onClick={() => printPlan('cut')}
+            aria-label={m.cut.printSheet}
+            title={m.cut.printSheet}
+          >
+            <Printer size={16} aria-hidden="true" />
           </button>
         </div>
       </div>

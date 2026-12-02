@@ -13,6 +13,7 @@ import {
   Overview,
   Tips,
 } from './components/Sections';
+import { Printer } from 'lucide-preact';
 
 function LanguageSwitch() {
   const { lang, setLang, m } = useI18n();
@@ -48,17 +49,18 @@ export function App() {
   return (
     <div class="wrap">
       <header>
-        <div class="header-top">
-          <div class="eyebrow">{m.header.eyebrow}</div>
-          <LanguageSwitch />
-        </div>
         <h1>{m.header.title}</h1>
-        <p>{m.header.intro}</p>
+        <LanguageSwitch />
         <div class="header-actions no-print">
-          <button type="button" class="primary" onClick={() => printPlan()}>
-            {m.header.print}
+          <button
+            type="button"
+            class="primary"
+            onClick={() => printPlan()}
+            aria-label={m.header.print}
+            title={m.header.print}
+          >
+            <Printer size={16} aria-hidden="true" />
           </button>
-          <span class="hint">{m.header.printHint}</span>
         </div>
       </header>
 

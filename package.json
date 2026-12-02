@@ -19,6 +19,7 @@
     "format:write": "prettier . --write"
   },
   "dependencies": {
+    "lucide-preact": "^1.86.0",
     "preact": "10.29.8"
   },
   "devDependencies": {
