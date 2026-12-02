@@ -169,37 +169,70 @@ function HoleTable({ panel: p, plan }: { panel: Panel; plan: Plan }) {
   );
 }
 
-export function PanelSheet({ panel, plan }: { panel: Panel; plan: Plan }) {
+export function PanelSheet({
+  panel,
+  plan,
+  defaultOpen = false,
+}: {
+  panel: Panel;
+  plan: Plan;
+  defaultOpen?: boolean;
+}) {
   const i18n = useI18n();
   const { m, n } = i18n;
   return (
-    <section class="sheet panel-sheet" data-sheet={panel.key}>
-      <div class="sheet-head">
-        <h3>
-          {panelName(i18n, panel)}
-          <span class="qty">×{panel.qty}</span>
-        </h3>
-        <div class="row-actions">
+    <details class="sheet-collapsible panel-sheet-collapsible" open={defaultOpen}>
+      <summary class="sheet-collapsible-summary no-print">
+        <span class="sheet-collapsible-summary-main">
+          <span>
+            {panelName(i18n, panel)}
+            <span class="qty">×{panel.qty}</span>
+          </span>
           <span class="meta">
             {n(panel.len)} × {n(panel.dep)} × {n(plan.s.T)}
           </span>
+        </span>
+        <span class="sheet-collapsible-summary-actions">
           <button
             type="button"
-            class="no-print"
-            onClick={() => printPlan(panel.key)}
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              printPlan(panel.key);
+            }}
           >
             {m.panel.printSheet}
           </button>
+        </span>
+      </summary>
+      <section class="sheet panel-sheet" data-sheet={panel.key}>
+        <div class="sheet-head panel-sheet-head">
+          <h3>
+            {panelName(i18n, panel)}
+            <span class="qty">×{panel.qty}</span>
+          </h3>
+          <div class="row-actions">
+            <span class="meta">
+              {n(panel.len)} × {n(panel.dep)} × {n(plan.s.T)}
+            </span>
+            <button
+              type="button"
+              class="no-print"
+              onClick={() => printPlan(panel.key)}
+            >
+              {m.panel.printSheet}
+            </button>
+          </div>
         </div>
-      </div>
-      <p class="muted">{panelNote(i18n, panel, plan.s)}</p>
-      <div class="print-only">
-        <Legend plan={plan} />
-      </div>
-      <div class="drawing">
-        <PanelDrawing panel={panel} />
-      </div>
-      <HoleTable panel={panel} plan={plan} />
-    </section>
+        <p class="muted">{panelNote(i18n, panel, plan.s)}</p>
+        <div class="print-only">
+          <Legend plan={plan} />
+        </div>
+        <div class="drawing">
+          <PanelDrawing panel={panel} />
+        </div>
+        <HoleTable panel={panel} plan={plan} />
+      </section>
+    </details>
   );
 }

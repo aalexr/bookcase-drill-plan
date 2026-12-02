@@ -224,28 +224,31 @@ export function Legend({ plan }: { plan: Plan }) {
 export function Hardware({ plan }: { plan: Plan }) {
   const { m } = useI18n();
   return (
-    <section class="sheet">
-      <h2>{m.hardware.title}</h2>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>{m.hardware.cols.item}</th>
-              <th>{m.hardware.cols.qty}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {plan.hw.map(([item, qty]) => (
-              <tr key={item}>
-                <td>{m.hardware.items[item]}</td>
-                <td class="num">{qty}</td>
+    <details class="sheet-collapsible" open={false}>
+      <summary class="sheet-collapsible-summary no-print">{m.hardware.title}</summary>
+      <section class="sheet">
+        <h2>{m.hardware.title}</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>{m.hardware.cols.item}</th>
+                <th>{m.hardware.cols.qty}</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <p class="hint">{m.hardware.hint}</p>
-    </section>
+            </thead>
+            <tbody>
+              {plan.hw.map(([item, qty]) => (
+                <tr key={item}>
+                  <td>{m.hardware.items[item]}</td>
+                  <td class="num">{qty}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p class="hint">{m.hardware.hint}</p>
+      </section>
+    </details>
   );
 }
 
@@ -255,46 +258,49 @@ export function Tips({ plan }: { plan: Plan }) {
   const t = m.tips;
   const pinDepth = typeof sp.pin.depth === 'number' ? sp.pin.depth : 0;
   return (
-    <section class="sheet">
-      <h2>{t.title}</h2>
-      <div class="notes">
-        <div>
-          <h4>{t.referenceTitle}</h4>
-          <p>{t.reference}</p>
-        </div>
-        <div>
-          <h4>{t.depthTitle}</h4>
-          <p>{t.depth(n(s.T), n(s.T - pinDepth + 1))}</p>
-        </div>
-        <div>
-          <h4>{t.jigTitle}</h4>
-          <p>{t.jig}</p>
-        </div>
-        <div>
-          <h4>{t.fittingsTitle}</h4>
-          <p>{t.fittings(n(s.B))}</p>
-        </div>
-        <div>
-          <h4>{t.forstnerTitle}</h4>
-          <p>{t.forstner}</p>
-        </div>
-        {s.back === 'groove' && (
+    <details class="sheet-collapsible" open={false}>
+      <summary class="sheet-collapsible-summary no-print">{t.title}</summary>
+      <section class="sheet">
+        <h2>{t.title}</h2>
+        <div class="notes">
           <div>
-            <h4>{t.grooveTitle}</h4>
-            <p>{t.groove(n(BACK.grooveWidth), n(BACK.grooveInset))}</p>
+            <h4>{t.referenceTitle}</h4>
+            <p>{t.reference}</p>
           </div>
-        )}
-        {plan.doors && (
           <div>
-            <h4>{t.hingesTitle}</h4>
-            <p>{t.hinges(n(DOOR.cupFromEdge))}</p>
+            <h4>{t.depthTitle}</h4>
+            <p>{t.depth(n(s.T), n(s.T - pinDepth + 1))}</p>
           </div>
-        )}
-        <div>
-          <h4>{t.testTitle}</h4>
-          <p>{t.test}</p>
+          <div>
+            <h4>{t.jigTitle}</h4>
+            <p>{t.jig}</p>
+          </div>
+          <div>
+            <h4>{t.fittingsTitle}</h4>
+            <p>{t.fittings(n(s.B))}</p>
+          </div>
+          <div>
+            <h4>{t.forstnerTitle}</h4>
+            <p>{t.forstner}</p>
+          </div>
+          {s.back === 'groove' && (
+            <div>
+              <h4>{t.grooveTitle}</h4>
+              <p>{t.groove(n(BACK.grooveWidth), n(BACK.grooveInset))}</p>
+            </div>
+          )}
+          {plan.doors && (
+            <div>
+              <h4>{t.hingesTitle}</h4>
+              <p>{t.hinges(n(DOOR.cupFromEdge))}</p>
+            </div>
+          )}
+          <div>
+            <h4>{t.testTitle}</h4>
+            <p>{t.test}</p>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </details>
   );
 }

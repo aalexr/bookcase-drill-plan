@@ -82,8 +82,13 @@ export function App() {
           <Overview plan={plan} />
           <CutList plan={plan} />
           <Legend plan={plan} />
-          {plan.panels.map((p) => (
-            <PanelSheet key={p.key} panel={p} plan={plan} />
+          {plan.panels.map((p, index) => (
+            <PanelSheet
+              key={p.key}
+              panel={p}
+              plan={plan}
+              defaultOpen={index === 0}
+            />
           ))}
           <Hardware plan={plan} />
           <Tips plan={plan} />
