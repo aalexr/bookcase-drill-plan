@@ -14,12 +14,13 @@ import type {
   Warning,
 } from '../geometry/types';
 import { de } from './de';
+import { ru } from './ru';
 import { en, type Messages } from './en';
 import { PLINTH } from '../geometry/plinth';
 
 export type { Lang };
-export const LANGS: Lang[] = ['en', 'de'];
-export const MESSAGES: Record<Lang, Messages> = { en, de };
+export const LANGS: Lang[] = ['en', 'de', 'ru'];
+export const MESSAGES: Record<Lang, Messages> = { en, de, ru };
 
 /** Everything a component needs to write text in one language. */
 export interface Text {
@@ -144,7 +145,7 @@ export function bandText({ m }: Text, band: CutRow['band']): string {
       : m.cut.bandNone;
 }
 
-/** Tab-separated cut list for pasting into a spreadsheet (decimal comma in German). */
+/** Tab-separated cut list for pasting into a spreadsheet (decimal comma in German and Russian). */
 export function cutListTsv(t: Text, cut: CutRow[]): string {
   const { m, n } = t;
   const c = m.cut.cols;
@@ -168,10 +169,12 @@ export function detectLang(
   saved: string | null,
   browserLangs: readonly string[],
 ): Lang {
-  if (saved === 'en' || saved === 'de') return saved;
+  const known = (code: string | null): code is Lang =>
+    (LANGS as (string | null)[]).includes(code);
+  if (known(saved)) return saved;
   for (const l of browserLangs) {
     const code = l.toLowerCase().slice(0, 2);
-    if (code === 'de' || code === 'en') return code;
+    if (known(code)) return code;
   }
   return 'en';
 }

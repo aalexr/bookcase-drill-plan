@@ -11,7 +11,7 @@ thickness, number of shelves and joint type. You get:
 - optional plinth (40–150 mm) with a set-back plinth rail
 - back panel nailed on or slid into a groove (Nut)
 - print-ready output: the whole plan (one A4 page per panel) or a single sheet
-- English and German (Deutsch), with the terms used in German DIY stores
+- English, German (Deutsch), with the terms used in German DIY stores, and Russian (Русский)
 
 Built with [Vite](https://vite.dev), [Preact](https://preactjs.com) and TypeScript. The result
 is a static site with no backend and no tracking. Settings are remembered in the visitor's
@@ -56,6 +56,7 @@ src/
   i18n/              Translations
     en.ts            English texts (defines the shape every language must have)
     de.ts            German texts
+    ru.ts            Russian texts
     text.ts          Turns plan data into text for one language
     context.tsx      Language state, detection and the useI18n() hook
   useSettings.ts     Settings state and localStorage
@@ -77,8 +78,8 @@ text. Components turn them into words with `useI18n()`, which gives:
 - `m`: the message catalogue for the current language (`m.cut.title`, `m.warnings.sag(span, t)`)
 - `n(value)`: a millimetre number formatted for the language (`13.5` or `13,5`)
 
-To add a text, add it to `src/i18n/en.ts` first, then to `de.ts`. TypeScript refuses to build
-while a language is missing a key, and a test fails if a German text is left identical to
+To add a text, add it to `src/i18n/en.ts` first, then to `de.ts` and `ru.ts`. TypeScript refuses to build
+while a language is missing a key, and a test fails if a German or Russian text is left identical to
 the English one.
 
 The language is picked from the saved choice, then the browser's language, else English.
