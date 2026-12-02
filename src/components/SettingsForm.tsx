@@ -1,4 +1,5 @@
 import type { ComponentChildren } from 'preact';
+import { useState } from 'preact/hooks';
 import type {
   CamDistance,
   DoorCount,
@@ -36,6 +37,22 @@ function Group({
       <div class="group-title">{title}</div>
       {children}
     </div>
+  );
+}
+
+function FoldGroup({
+  title,
+  children,
+}: {
+  title: string;
+  children: ComponentChildren;
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <details class="group-fold" open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
+      <summary class="group-title">{title}</summary>
+      <div class="group">{children}</div>
+    </details>
   );
 }
 
@@ -132,7 +149,7 @@ export function SettingsForm({
           </div>
         )}
       </Group>
-      <Group title={f.back}>
+      <FoldGroup title={f.back}>
         <div class="field wide">
           <label for="in-back">{f.backPanel}</label>
           <select
@@ -147,12 +164,12 @@ export function SettingsForm({
             <option value="none">{f.backNone}</option>
           </select>
         </div>
-      </Group>
-      <Group title={f.plinth}>
+      </FoldGroup>
+      <FoldGroup title={f.plinth}>
         {num('P', f.plinthHeight, 'mm')}
         <p class="hint">{f.plinthHint}</p>
-      </Group>
-      <Group title={f.doors}>
+      </FoldGroup>
+      <FoldGroup title={f.doors}>
         <div class="field">
           <label for="in-doors">{f.doorCount}</label>
           <select
@@ -183,7 +200,7 @@ export function SettingsForm({
           </div>
         )}
         {settings.doors > 0 && <p class="hint">{f.doorsHint}</p>}
-      </Group>
+      </FoldGroup>
       <button type="button" onClick={reset}>
         {f.reset}
       </button>

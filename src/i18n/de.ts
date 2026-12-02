@@ -11,7 +11,7 @@ export const de: Messages = {
       'Geben Sie die Außenmaße Ihres Regals und die Stärke der Platten ein. Sie erhalten eine Zuschnittliste und für jedes Teil eine Zeichnung, die zeigt, wo jede Bohrung sitzt, wie groß sie ist und wie tief gebohrt wird.',
     print: 'Plan drucken',
     printHint:
-      'Jedes Teil kommt auf eine eigene Seite. Einzelne Blätter haben einen eigenen Drucken-Knopf.',
+      'Jedes Teil kommt auf eine eigene Seite. Vor dem Bohren Datenblatt der Beschläge prüfen und eine Verbindung im Reststück testen.',
     language: 'Sprache',
   },
 
@@ -176,6 +176,8 @@ export const de: Messages = {
     pinRows: (n: number) => `${n} Reihen · Abstand 32`,
     drawingLabel: (name: string) => `Bohrzeichnung ${name}`,
     printSheet: 'Blatt drucken',
+    printHint:
+      'Vor dem Bohren Datenblatt der Beschläge prüfen und eine Verbindung im Reststück testen.',
     cols: {
       hole: 'Bohrung',
       face: 'Fläche / Kante',
