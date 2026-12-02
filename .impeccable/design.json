@@ -1,0 +1,279 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-02T02:24:48.079+01:00",
+  "title": "Design System: Bookcase Drill Plan",
+  "extensions": {
+    "colorMeta": {
+      "ink": {
+        "role": "neutral",
+        "displayName": "Workshop Ink",
+        "canonical": "#17212a",
+        "tonalRamp": [
+          "#0c1116",
+          "#121921",
+          "#17212a",
+          "#24303a",
+          "#3a4853",
+          "#62717b",
+          "#9aa5ac",
+          "#dde3e6"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Plan Paper",
+        "canonical": "#f8faf9",
+        "tonalRamp": [
+          "#1b1e1d",
+          "#2a2f2d",
+          "#3f4643",
+          "#59615d",
+          "#7b847f",
+          "#a6ada9",
+          "#d5d9d7",
+          "#f8faf9"
+        ]
+      },
+      "workbench-bg": {
+        "role": "neutral",
+        "displayName": "Workbench Field",
+        "canonical": "#e8edeb",
+        "tonalRamp": [
+          "#191d1b",
+          "#252c29",
+          "#36403c",
+          "#4c5954",
+          "#68756f",
+          "#95a09b",
+          "#c5cdc9",
+          "#e8edeb"
+        ]
+      },
+      "accent-ember": {
+        "role": "primary",
+        "displayName": "Action Ember",
+        "canonical": "#c9521a",
+        "tonalRamp": [
+          "#2a140a",
+          "#4a2310",
+          "#6e3415",
+          "#94441a",
+          "#c9521a",
+          "#de723e",
+          "#efab8d",
+          "#f8dfd3"
+        ]
+      },
+      "warning-ember": {
+        "role": "tertiary",
+        "displayName": "Warning Ember",
+        "canonical": "#8f3a0c",
+        "tonalRamp": [
+          "#230f03",
+          "#3b1806",
+          "#58260a",
+          "#77330b",
+          "#8f3a0c",
+          "#b15c29",
+          "#d89b7b",
+          "#f2d9cb"
+        ]
+      },
+      "dowel-blue": {
+        "role": "secondary",
+        "displayName": "Dowel Blue",
+        "canonical": "#1d69ad",
+        "tonalRamp": [
+          "#081522",
+          "#0f2840",
+          "#163b60",
+          "#1b5588",
+          "#1d69ad",
+          "#3d88cb",
+          "#85b8e3",
+          "#d5e7f6"
+        ]
+      },
+      "pin-green": {
+        "role": "secondary",
+        "displayName": "Pin Green",
+        "canonical": "#3c7f5f",
+        "tonalRamp": [
+          "#0e1a14",
+          "#162d22",
+          "#214334",
+          "#2f614a",
+          "#3c7f5f",
+          "#5a9c7d",
+          "#94c3ac",
+          "#d9ebe1"
+        ]
+      },
+      "screw-violet": {
+        "role": "secondary",
+        "displayName": "Screw Violet",
+        "canonical": "#7546ab",
+        "tonalRamp": [
+          "#180f23",
+          "#291a3d",
+          "#3d285b",
+          "#57377f",
+          "#7546ab",
+          "#9369c2",
+          "#bea2db",
+          "#e6dcef"
+        ]
+      },
+      "hinge-teal": {
+        "role": "secondary",
+        "displayName": "Hinge Teal",
+        "canonical": "#0f7f86",
+        "tonalRamp": [
+          "#07191a",
+          "#0b2f31",
+          "#0d474a",
+          "#0f666b",
+          "#0f7f86",
+          "#30a0a8",
+          "#82c8cd",
+          "#d4ecee"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Primary page title and major identity headings."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Top-level sheet section headings."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Panel-level and subsection headings."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "General guidance and explanatory text."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Metadata, controls, and tabular measurement labels."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "reduced-motion-off",
+        "value": "transition: none !important",
+        "purpose": "Global reduced-motion fallback for accessibility preference."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "layout-stack",
+        "value": "920px"
+      },
+      {
+        "name": "overview-stack",
+        "value": "700px"
+      },
+      {
+        "name": "stats-compact",
+        "value": "560px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Use for high-intent actions like print/export.",
+      "html": "<button class=\"ds-btn-primary\" type=\"button\">PRINT PLAN</button>",
+      "css": ".ds-btn-primary{font-family:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;font-size:13.5px;font-weight:500;cursor:pointer;padding:7px 12px;border-radius:4px;border:1px solid #17212a;background:#17212a;color:#f8faf9;transition:border-color .15s ease,background-color .15s ease}.ds-btn-primary:hover{background:#c9521a;border-color:#c9521a}.ds-btn-primary:focus-visible{outline:2px solid #c9521a;outline-offset:2px}"
+    },
+    {
+      "name": "Default Button",
+      "kind": "button",
+      "refersTo": "button-default",
+      "description": "Secondary actions that should stay visually quiet.",
+      "html": "<button class=\"ds-btn-default\" type=\"button\">COPY LIST</button>",
+      "css": ".ds-btn-default{font-family:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;font-size:13.5px;font-weight:500;cursor:pointer;padding:7px 12px;border-radius:4px;border:1px solid #c5d0ce;background:#e8edeb;color:#17212a;transition:border-color .15s ease}.ds-btn-default:hover{border-color:#c9521a}.ds-btn-default:focus-visible{outline:2px solid #c9521a;outline-offset:2px}"
+    },
+    {
+      "name": "Numeric Input",
+      "kind": "input",
+      "refersTo": "input-default",
+      "description": "Monospace numeric entry field for dimensions and counts.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-field-label\">WIDTH</span><input class=\"ds-input-number\" type=\"number\" value=\"1200\" /></label>",
+      "css": ".ds-field{display:grid;gap:6px}.ds-field-label{font-family:'IBM Plex Mono',ui-monospace,'SFMono-Regular',menlo,monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#566770}.ds-input-number{font-family:'IBM Plex Mono',ui-monospace,'SFMono-Regular',menlo,monospace;font-size:14px;width:100%;padding:6px 8px;border:1px solid #c5d0ce;border-radius:4px;background:#e8edeb;color:#17212a;text-align:right}.ds-input-number:focus-visible{outline:2px solid #c9521a;outline-offset:2px}"
+    },
+    {
+      "name": "Sheet Container",
+      "kind": "card",
+      "refersTo": "sheet",
+      "description": "Primary panel wrapper for each planning output section.",
+      "html": "<section class=\"ds-sheet\"><h3 class=\"ds-sheet-title\">CUT LIST</h3><p class=\"ds-sheet-text\">Board and edge-banding summary for this plan.</p></section>",
+      "css": ".ds-sheet{background:#f8faf9;border:1px solid #c5d0ce;border-radius:6px;padding:20px;display:grid;gap:12px}.ds-sheet-title{margin:0;font-family:'Barlow Condensed','Arial Narrow',arial,sans-serif;font-weight:600;font-size:22px;line-height:1.1;letter-spacing:.03em;text-transform:uppercase;color:#17212a}.ds-sheet-text{margin:0;font-family:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;font-size:15px;line-height:1.55;color:#566770}"
+    },
+    {
+      "name": "Warning Row",
+      "kind": "chip",
+      "refersTo": "warning-item",
+      "description": "Inline warning treatment for structural or hardware risk notes.",
+      "html": "<p class=\"ds-warning\">Span may sag under expected load; consider extra support.</p>",
+      "css": ".ds-warning{margin:0;background:#fbede0;color:#8f3a0c;padding:8px 12px;border-radius:4px;border-left:3px solid #8f3a0c;font-family:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;font-size:14px;line-height:1.45}"
+    },
+    {
+      "name": "Language Toggle",
+      "kind": "nav",
+      "refersTo": "button-default",
+      "description": "Compact segmented language switch with active-state inversion.",
+      "html": "<div class=\"ds-lang\" role=\"group\" aria-label=\"Language\"><button class=\"ds-lang-btn ds-lang-btn-active\" type=\"button\" aria-pressed=\"true\">EN</button><button class=\"ds-lang-btn\" type=\"button\" aria-pressed=\"false\">DE</button></div>",
+      "css": ".ds-lang{display:inline-flex;border:1px solid #c5d0ce;border-radius:4px;overflow:hidden}.ds-lang-btn{border:0;border-radius:0;padding:4px 10px;font-family:'IBM Plex Mono',ui-monospace,'SFMono-Regular',menlo,monospace;font-size:12.5px;letter-spacing:.06em;background:#f8faf9;color:#566770;cursor:pointer}.ds-lang-btn+.ds-lang-btn{border-left:1px solid #c5d0ce}.ds-lang-btn-active{background:#17212a;color:#f8faf9}.ds-lang-btn:focus-visible{outline:2px solid #c9521a;outline-offset:-2px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Measured Joinery Sheet",
+    "overview": "This interface is calm, technical, and dependable. It behaves like a workshop planning surface: concise labels, high-legibility tables, and direct visual coding for drilling operations. The aesthetic avoids flourish and keeps attention on dimensions, sequence, and execution confidence.\n\nThe visual language is intentionally utilitarian. Monospace labels and tabular numerals reinforce measurable trust, while condensed display headings provide clear section landmarks without ornamental styling. Contrast is carried by ink/paper surfaces, construction lines, and a single action accent.",
+    "keyCharacteristics": [
+      "restrained, workshop-grade palette with role-specific signal colors",
+      "flat structural depth using borders, grids, and tonal separation",
+      "metric-forward typography and spacing that privilege scanability over decoration"
+    ],
+    "rules": [
+      {
+        "name": "The Signal-By-Meaning Rule",
+        "body": "Functional colors map to real build semantics (pins, dowels, screws, hinges, warnings) and are not reused as decorative accents.",
+        "section": "colors"
+      },
+      {
+        "name": "The Numeric Trust Rule",
+        "body": "Measurements and counts are rendered with mono/tabular forms wherever comparison speed matters.",
+        "section": "typography"
+      },
+      {
+        "name": "The Sheet Rhythm Rule",
+        "body": "Every major output block should read as a discrete sheet: bounded surface, clear heading row, then drawing/table content.",
+        "section": "layout"
+      },
+      {
+        "name": "The Flat-By-Default Rule",
+        "body": "No decorative shadows; depth is conveyed through contrast between workbench field, sheet paper, and structural lines.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep measurement-critical interfaces mono/tabular where comparison speed matters.",
+      "Do use functional signal colors only for their domain semantics (dowel/pin/screw/hinge/warning).",
+      "Do preserve flat structural depth with explicit borders and tonal separation."
+    ],
+    "donts": [
+      "Don't introduce glossy, playful, or decorative treatments that compete with measurement tasks.",
+      "Don't replace clear structural separators with subtle effects that reduce print or screen legibility.",
+      "Don't use functional drilling colors as generic branding accents."
+    ]
+  }
+}
