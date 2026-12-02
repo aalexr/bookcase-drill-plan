@@ -29,7 +29,8 @@ img {
   --band: #17212a;
   --warn-bg: #fbede0;
   --warn: #8f3a0c;
-  --f-display: 'Barlow Condensed', 'Arial Narrow', arial, sans-serif;
+  --f-display:
+    'Barlow Condensed', 'Roboto Condensed', 'Arial Narrow', arial, sans-serif;
   --f-body: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --f-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', menlo, monospace;
 }
