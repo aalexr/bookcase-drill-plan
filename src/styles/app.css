@@ -262,8 +262,8 @@ h3 {
   position: relative;
 }
 
-.unit-input input {
-  padding-right: 34px;
+.unit-input input[type='number'] {
+  padding-right: 30px;
 }
 
 .unit-input span {
