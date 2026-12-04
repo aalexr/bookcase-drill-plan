@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { computePlan } from './plan';
 import { PLINTH, plinthDowelXs } from './plinth';
 import { DEFAULTS, clampSetting } from './settings';

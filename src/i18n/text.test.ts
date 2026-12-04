@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { computePlan } from '../geometry/plan';
 import { DEFAULTS } from '../geometry/settings';
 import type { Settings } from '../geometry/types';

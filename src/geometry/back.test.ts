@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { computePlan } from './plan';
 import { BACK, grooveDepth } from './back';
 import { DEFAULTS, sanitize } from './settings';
