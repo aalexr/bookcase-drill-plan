@@ -13,7 +13,7 @@ thickness, number of shelves and joint type. You get:
 - print-ready output: the whole plan (one A4 page per panel) or a single sheet
 - English, German (Deutsch), with the terms used in German DIY stores, and Russian (Русский)
 
-Built with [Vite](https://vite.dev), [Preact](https://preactjs.com) and TypeScript. The result
+Built with [Bun](https://bun.sh), [Preact](https://preactjs.com) and TypeScript. The result
 is a static site with no backend and no tracking. Settings are remembered in the visitor's
 browser (`localStorage`).
 
@@ -30,8 +30,8 @@ bun run build        # type-check and build into dist/
 bun run preview      # serve dist/ locally to check the build
 ```
 
-The tests use Vitest, so run them with `bun run test`. Plain `bun test` starts Bun's own test
-runner instead, which does not understand the Vitest setup.
+Bun does everything here: the dev server, the bundler (`scripts/build.ts`) and the test runner
+(`bun:test`). Plain `bun test` works too.
 
 ## Project layout
 
@@ -63,8 +63,11 @@ src/
   App.tsx            Page layout
   main.tsx           Entry point
   styles/            app.css (layout, light/dark theme) and fonts.css
-  assets/fonts/      Self-hosted web fonts
-public/favicon.svg
+  assets/            favicon.svg and self-hosted web fonts (fonts/)
+scripts/
+  build.ts           Production build into dist/
+  preview.ts         Serves dist/ locally
+public/              Copied into dist/ as is (font licences)
 ```
 
 Keep calculations in `src/geometry/` and add a test for every rule you change there: a wrong

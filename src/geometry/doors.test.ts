@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { computePlan } from './plan';
 import { DOOR, hingeCount } from './doors';
 import { DEFAULTS } from './settings';

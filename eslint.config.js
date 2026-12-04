@@ -4,18 +4,6 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import globals from 'globals';
 import eslintConfigPrettier from 'eslint-config-prettier';
 
-const vitestGlobals = {
-  describe: 'readonly',
-  it: 'readonly',
-  test: 'readonly',
-  expect: 'readonly',
-  beforeAll: 'readonly',
-  afterAll: 'readonly',
-  beforeEach: 'readonly',
-  afterEach: 'readonly',
-  vi: 'readonly',
-};
-
 export default tseslint.config(
   {
     ignores: ['dist', 'node_modules', '.github/skills/'],
@@ -38,18 +26,11 @@ export default tseslint.config(
     },
   },
   {
-    files: ['src/**/*.test.ts'],
-    languageOptions: {
-      globals: {
-        ...vitestGlobals,
-      },
-    },
-  },
-  {
-    files: ['vite.config.ts'],
+    files: ['scripts/**/*.ts'],
     languageOptions: {
       globals: {
         ...globals.node,
+        Bun: 'readonly',
       },
     },
   },
