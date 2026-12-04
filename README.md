@@ -19,19 +19,19 @@ browser (`localStorage`).
 
 ## Development
 
-Needs Node.js 22 or newer.
+Needs [Bun](https://bun.sh) 1.4 or newer.
 
 ```bash
-npm install
-npm run dev          # dev server with instant reload at http://localhost:5173
-npm test             # run the calculation tests once
-npm run test:watch   # re-run tests on every change
-npm run build        # type-check and build into dist/
-npm run preview      # serve dist/ locally to check the build
+bun install
+bun run dev          # dev server with instant reload at http://localhost:5173
+bun run test         # run the calculation tests once
+bun run test:watch   # re-run tests on every change
+bun run build        # type-check and build into dist/
+bun run preview      # serve dist/ locally to check the build
 ```
 
-`.npmrc` sets `legacy-peer-deps=true` to work around an npm 10 crash when resolving
-Vitest 5's optional peer dependencies.
+The tests use Vitest, so run them with `bun run test`. Plain `bun test` starts Bun's own test
+runner instead, which does not understand the Vitest setup.
 
 ## Project layout
 
@@ -126,8 +126,8 @@ drill a test joint in an offcut before drilling real panels.
 
 ### Your own server (Docker or Podman)
 
-The Dockerfile runs the tests, builds the site with Node, and serves `dist/` with nginx.
-The server needs no Node.js. Replace `user@your-server` with your own login.
+The Dockerfile runs the tests, builds the site with Bun, and serves `dist/` with nginx.
+The server needs neither Bun nor Node.js. Replace `user@your-server` with your own login.
 
 ```bash
 rsync -av --exclude node_modules --exclude dist --exclude .git \
@@ -138,7 +138,7 @@ rsync -av --exclude node_modules --exclude dist --exclude .git \
 ssh user@your-server 'cd ~/bookcase-drill-plan && podman build -t bookcase-drill-plan . && podman rm -f bookcase && podman run -d --name bookcase -p 8080:80 --restart unless-stopped bookcase-drill-plan'
 ```
 
-Without containers, run `npm run build` and copy `dist/` to any web server's document root.
+Without containers, run `bun run build` and copy `dist/` to any web server's document root.
 Asset paths are relative, so it also works from a sub-folder.
 
 ## Fonts and privacy

@@ -4,6 +4,7 @@
   "version": "1.0.0",
   "type": "module",
   "description": "Plan a flat-pack bookcase: cut list and drilling drawings based on the 32 mm system.",
+  "packageManager": "bun@1.4.5",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
